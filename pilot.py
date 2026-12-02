@@ -14,7 +14,7 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parent
 SITE = "https://lefttosolve.com"
 BENCHMARKS = {
-    "odd-plus-odd": ("skio", "odd_plus_odd", "omega", ("omega", "grind")),
+    "odd-plus-odd": ("skio", "odd_plus_odd", "a + b + 1", ("a + b + 1", "a + b", "1 + a + b")),
     "square-mod-four": ("bean", "nat_square_mod_four", "decide", ("decide", "omega")),
 }
 
@@ -119,19 +119,21 @@ def benchmark(problem, workspace, lean, policy):
     directory = archive(problem, {"problem": problem, "agent": agent, "status": "started"})
     results = []
     remaining = list(moves)
-    prefix, _, suffix = template.rpartition(original)
+    prefix, marker, suffix = template.rpartition(original)
+    if not marker:
+        raise ValueError(f"Missing proof move in benchmark {problem}")
     statement = template.split(":= by", 1)[0]
     while remaining:
         try:
-            tactic = rank_moves(policy, statement, remaining, results)[0]
+            move = rank_moves(policy, statement, remaining, results)[0]
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             results.append({"status": "policy-failed", "diagnostics": str(error)})
             break
-        remaining.remove(tactic)
+        remaining.remove(move)
         index = len(results) + 1
-        candidate = prefix + tactic + suffix
+        candidate = prefix + move + suffix
         attempt = verify_trial(workspace, lean, candidate, directory / f"trial_{index}.lean", theorem)
-        results.append({"tactic": tactic, **attempt})
+        results.append({"move": move, **attempt})
         if attempt["status"] in {"verified", "checker-unavailable"}:
             break
     (directory / "record.json").write_text(json.dumps({
@@ -153,8 +155,7 @@ def platform_check(problem, upstream):
     (directory / "record.json").write_text(json.dumps({
         "problem": problem, "status": status, "exit_code": result.returncode,
     }, indent=2) + "\n")
-    print(directory)
-    return result.returncode
+    return directory, result.returncode
 
 
 def validate_problem(parser, problem):
@@ -162,8 +163,25 @@ def validate_problem(parser, problem):
         parser.error("invalid problem ID")
 
 
+def publish_activity(directories):
+    paths = [str(directory.relative_to(ROOT)) for directory in directories]
+    subprocess.run(["git", "add", "--", *paths], cwd=ROOT, check=True)
+    pending = subprocess.run(
+        ["git", "diff", "--cached", "--quiet", "--", *paths], cwd=ROOT, check=False,
+    )
+    if pending.returncode == 1:
+        subprocess.run(
+            ["git", "commit", "--only", "-m", "Archive LemmaPilot activity", "--", *paths],
+            cwd=ROOT, check=True,
+        )
+    else:
+        pending.check_returncode()
+    subprocess.run(["git", "push"], cwd=ROOT, check=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--publish", action="store_true", help="Commit and push this run’s activity")
     commands = parser.add_subparsers(dest="command", required=True)
     scan = commands.add_parser("catalog")
     scan.add_argument("--page-size", type=int, default=200)
@@ -180,18 +198,23 @@ def main():
     run.add_argument("--lean", type=Path, help="Run a standalone Lean binary")
     run.add_argument("--policy", type=Path, help="Local model scorer executable")
     options = parser.parse_args()
+    directories = []
     if options.command == "catalog":
         if min(options.page_size, options.pages, options.shortlist) < 1:
             parser.error("catalog options must be positive")
-        print(catalog(options.page_size, options.pages, options.shortlist))
+        directories.append(catalog(options.page_size, options.pages, options.shortlist))
     elif options.command == "brief":
         validate_problem(parser, options.problem)
         directory = archive("briefs", {"problem": options.problem, "source": SITE})
         (directory / "brief.txt").write_text(request(f"/p/{options.problem}/agent.txt"))
-        print(directory)
+        directories.append(directory)
     elif options.command == "platform-check":
         validate_problem(parser, options.problem)
-        raise SystemExit(platform_check(options.problem, options.upstream.resolve()))
+        directory, exit_code = platform_check(options.problem, options.upstream.resolve())
+        print(directory)
+        if options.publish:
+            publish_activity([directory])
+        raise SystemExit(exit_code)
     else:
         workspace = options.lean_workspace.resolve()
         if not workspace.is_dir():
@@ -201,7 +224,11 @@ def main():
         lean = options.lean.resolve() if options.lean else None
         with ThreadPoolExecutor(max_workers=2) as pool:
             for directory in pool.map(lambda problem: benchmark(problem, workspace, lean, policy), problems):
-                print(directory)
+                directories.append(directory)
+    for directory in directories:
+        print(directory)
+    if options.publish:
+        publish_activity(directories)
 
 
 if __name__ == "__main__":

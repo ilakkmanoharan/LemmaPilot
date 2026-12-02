@@ -1,0 +1,25 @@
+{
+  "problem": "odd-plus-odd",
+  "agent": "skio",
+  "trials": [
+    {
+      "move": "a + b",
+      "status": "rejected",
+      "axioms": [
+        "sorryAx"
+      ],
+      "diagnostics": "activity/odd-plus-odd/20261202T205107Z-616e34b2/trial_1.lean:5:2: error: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  d \u2265 0\n  c \u2265 0\n  c + d \u2265 0\nwhere\n c := \u2191a\n d := \u2191b\n'odd_plus_odd' depends on axioms: [sorryAx]\n"
+    },
+    {
+      "move": "a + b + 1",
+      "status": "verified",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "diagnostics": "'odd_plus_odd' depends on axioms: [propext, Quot.sound]\n"
+    }
+  ],
+  "status": "verified",
+  "policy": "Feedback smoke test: deliberately try a + b first, then select a + b + 1 after Lean rejects it."
+}

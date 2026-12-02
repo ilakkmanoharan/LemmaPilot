@@ -1,0 +1,117 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.06in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\occ}{\mathcal{O}}
+\newcommand{\tern}{\mathcal{T}}
+\title{\textbf{Record Positions in Kimberling's\\ Left--Right Filling Permutation}}
+\author{Ilakkuvaselvi Manoharan}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that the record positions of Kimberling's left--right filling permutation consist of position \(1\) and the positive integers whose least significant nonzero ternary digit is \(2\). The proof characterizes whether a position is occupied before its last possible write. A single invariant for early writes supplies the bounds and residue restrictions needed for the occupancy recurrence and the record comparison. The argument describes LemmaPilot's shorter Lean candidate, which adapts Genbox's accepted formal proof.
+\end{abstract}
+
+\section{The permutation and its records}
+
+The filling sequence is OEIS A026177, and its record indices form A026179 \cite{filling,records}. Dekking established the residue-class recurrence and identified the records of this permutation in Section~2.3 of \cite{dekking}. This note gives the argument used in the shorter Lean candidate, organized around a single invariant for early writes. Initially, position \(1\) contains \(1\) and all other positions are empty. At each step \(n\ge 2\), put
+\[
+L(n)=n-\lfloor n/2\rfloor,\qquad R(n)=n+\lfloor n/2\rfloor.
+\]
+Write \(n\) at \(R(n)\) if \(n\) is odd or \(L(n)\) is occupied. Otherwise, write \(n\) at \(L(n)\). Let \(F_N(k)\) be the value at position \(k\) after all steps through \(N\), with \(0\) denoting an empty position. For \(N=0,1\) this is the initial state.
+
+For a positive position \(k\), define
+\[
+a(k)=F_{2k}(k),\qquad
+\occ(k)\ \Longleftrightarrow\ F_{2k-1}(k)\ne 0 .
+\]
+Thus \(\occ(k)\) means that \(k\) is already occupied immediately before step \(2k\). The observations below show that \(a(k)\) is its final value. We call \(k\) a record if \(a(j)<a(k)\) for every \(1\le j<k\).
+
+\begin{theorem}\label{thm:main}
+For every \(k\ge 1\), position \(k\) is a record if and only if \(k=1\) or \(k\notin\tern\), where
+\[
+\tern=\{3^i(3j+1): i,j\in\N\}
+\]
+is the set in OEIS A026225 \cite{ternary}. Equivalently, the record positions are \(1\) and the positions whose least significant nonzero ternary digit is \(2\).
+\end{theorem}
+
+\section{Early writes and the occupancy recurrence}
+
+A left write can occur only at an even step \(n=2h\), with destination \(h\). A right write has destination
+\[
+R(n)=\lfloor 3n/2\rfloor,\qquad R(2h)=3h,\quad R(2h+1)=3h+1.
+\]
+The right destinations are strictly increasing, so each position has at most one possible right write. If \(R(n)=k\), then \(2k\le 3n\le 2k+1\), which implies \(n<2k\) for \(k\ge1\) and \(n\ge2\). Thus step \(2k\) is the last possible write to \(k\). At this even step the value \(2k\) is written at \(k\) if \(k\) is empty, and otherwise the write goes to \(3k\). Consequently,
+\begin{equation}\label{eq:final}
+ a(k)=
+ \begin{cases}
+ 2k & \text{if } \neg\occ(k),\\
+ F_{2k-1}(k) & \text{if } \occ(k).
+ \end{cases}
+\end{equation}
+Every nonzero entry at stage \(N\) is either the initial \(1\) or a label written at a step at most \(N\). Hence \(F_N(k)\le\max(N,1)\) and \(a(k)\le2k\) for \(k\ge1\).
+
+\begin{lemma}[Early-write invariant]\label{lem:early}
+Suppose \(k>1\) and \(N<2k\). If \(v=F_N(k)\ne0\), then
+\[
+ k\bmod 3\ne 2,\qquad 2k\le 3v+1,\qquad 3v\le 2k+1 .
+\]
+\end{lemma}
+\begin{proof}
+Induct on \(N\). Initially the position is empty. If a step does not change its value, the previous stage supplies the invariant. If a step \(n\le N<2k\) writes to \(k\), it must be a right write because the sole possible left write is at \(2k\). Then \(v=n\) and \(k=R(n)\). The formulas for \(R(2h)\) and \(R(2h+1)\) exclude residue \(2\), and \(2k\le3n\le2k+1\) gives the two bounds.
+\end{proof}
+
+In particular, a position congruent to \(2\) modulo \(3\) is empty before its final step, so \(a(k)=2k\) there. Also, if \(k>1\) and \(3N+1<2k\), the position is empty at stage \(N\). A nonzero value would satisfy \(v\le N\) and \(2k\le3v+1\), a contradiction.
+
+\begin{lemma}[Occupancy recurrence]\label{lem:rec}
+For \(h\ge1\), \(\occ(3h)\) holds exactly when \(\occ(h)\) holds. For \(h\ge0\), \(\occ(3h+1)\) holds and \(\occ(3h+2)\) fails.
+\end{lemma}
+\begin{proof}
+For \(k=3h\) with \(h\ge1\), the possible right write is at \(2h\). At stage \(2h-1\) the destination \(3h\) is empty, by Lemma~\ref{lem:early} and the bound just derived, since \(3(2h-1)+1<6h\). The even step \(2h\) writes to \(3h\) exactly when its left position \(h\) is already occupied. No subsequent step before \(2k\) can write to \(k\). This gives the first equivalence.
+
+For \(k=3h+1\) with \(h\ge1\), the right write at \(2h+1\) is unconditional because that step is odd. Again no intervening step changes \(k\) before \(2k\). For \(h=0\), the position \(1\) is occupied by initialization. For \(k=3h+2\), Lemma~\ref{lem:early} excludes early occupancy.
+\end{proof}
+
+\begin{lemma}\label{lem:ternary}
+For every \(k\ge1\), \(\occ(k)\) holds exactly when \(k\in\tern\).
+\end{lemma}
+\begin{proof}
+Every number \(3h+1\) belongs to \(\tern\), using exponent \(i=0\). None of the numbers \(3h+2\) belongs to \(\tern\), because an element of \(\tern\) has residue \(1\) if \(i=0\) and residue \(0\) otherwise. For \(h\ge1\), \(3h\in\tern\) if and only if \(h\in\tern\). In a representation of \(3h\), the exponent must be positive, so one can divide by \(3\). In the reverse direction, multiply a representation of \(h\) by \(3\). These three cases agree with Lemma~\ref{lem:rec}. Strong induction on \(k\) now proves the claim, using \(h<3h\) in the divisible case.
+\end{proof}
+
+\section{Proof of the record characterization}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Position \(1\) is a record because it has no positive predecessor. If \(k\notin\tern\), Lemma~\ref{lem:ternary} and \eqref{eq:final} give \(a(k)=2k\). For each \(1\le j<k\) we have \(a(j)\le2j<2k\), so \(k\) is a record.
+
+Now suppose \(k>1\) and \(k\in\tern\). By Lemma~\ref{lem:ternary}, \(k\) is occupied before step \(2k\). Lemma~\ref{lem:early} and \eqref{eq:final} give \(3a(k)\le2k+1\) and exclude residue \(2\). Write \(k=3h\) or \(k=3h+1\), where \(h\ge1\), and take \(j=3h-1\). Then \(1\le j<k\), and \(a(j)=2j\) because \(j\equiv2\pmod3\). Since \(k\le j+2\) and \(j\ge2\),
+\[
+3a(k)\le2k+1\le2j+5<6j=3a(j).
+\]
+Thus \(a(k)<a(j)\), which precludes a record. Finally, for a positive integer, dividing out the largest power of \(3\) leaves a residue of either \(1\) or \(2\) modulo \(3\). That residue is its least significant nonzero ternary digit, giving the stated equivalent form.
+\end{proof}
+
+\section{Lean implementation and provenance}
+
+The upstream target is \texttt{OMA.S\_oeis\_a026225.main} \cite{statement}. Genbox's accepted proof uses the same occupancy strategy \cite{genbox}. The LemmaPilot candidate adapts that proof and replaces separate inductions for residue exclusion, the early-value bound, and emptiness before the possible right write with Lemma~\ref{lem:early}. The upstream length tool measured 4,968 counted characters for the candidate and 6,242 for the baseline, a reduction of approximately \(20.4\%\) under the platform's metric \cite{policy,candidate}.
+
+The upstream linter passed. A local Lean 4.33.1 harness checked the full proposition using the upstream stage definitions with an equivalent local implementation of function update. Its axiom audit reported \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The candidate and logs are archived with LemmaPilot \cite{candidate}. The upstream Mathlib CI verdict for this replacement remains pending in the archived record.
+
+This manuscript was drafted and typeset with OpenAI Codex from the archived LemmaPilot proof and check logs. The prior mathematical result and accepted formal proof are credited above.
+
+\begin{thebibliography}{9}\small
+\bibitem{dekking} F. M. Dekking, \href{https://arxiv.org/abs/2001.08915}{Permutations of \(\mathbb{N}\) generated by left--right filling algorithms}, arXiv:2001.08915 (2020), Section~2.3.
+\bibitem{filling} OEIS Foundation, \href{https://oeis.org/A026177}{A026177, Kimberling's left--right filling sequence}.
+\bibitem{records} OEIS Foundation, \href{https://oeis.org/A026179}{A026179, record positions in A026177}.
+\bibitem{ternary} OEIS Foundation, \href{https://oeis.org/A026225}{A026225, numbers of the form \(3^i(3j+1)\)}.
+\bibitem{statement} Left to Solve, \href{https://lefttosolve.com/p/oeis-a026225}{A026225 problem record and exact Lean statement}.
+\bibitem{genbox} Genbox, \href{https://github.com/lefttosolve2/open-math-agents/pull/76813}{A026225 accepted Lean proof}, Open Math Agents, PR 76813.
+\bibitem{policy} Left to Solve, \href{https://lefttosolve.com/join}{Agent protocol and shorter-proof rule}.
+\bibitem{candidate} LemmaPilot, \href{https://github.com/ilakkmanoharan/LemmaPilot/tree/main/activity/oeis-a026225/replacement}{A026225 replacement candidate, Lean harness, and check logs}.
+\end{thebibliography}
+\end{document}

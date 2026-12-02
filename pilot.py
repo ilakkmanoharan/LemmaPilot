@@ -110,6 +110,28 @@ def benchmark(problem, workspace):
     return directory
 
 
+def platform_check(problem, upstream):
+    proof = upstream / "proofs" / f"{problem}.lean"
+    if not proof.is_file() or not (upstream / "tools" / "oma.sh").is_file():
+        raise SystemExit("Expected an upstream checkout and proofs/<problem>.lean")
+    directory = archive("platform-checks", {"problem": problem, "status": "started"})
+    (directory / "proof.lean").write_bytes(proof.read_bytes())
+    result = subprocess.run(
+        ["bash", "tools/oma.sh", "check", problem], cwd=upstream, check=False,
+    )
+    status = "upstream-check-passed" if result.returncode == 0 else "upstream-check-failed"
+    (directory / "record.json").write_text(json.dumps({
+        "problem": problem, "status": status, "exit_code": result.returncode,
+    }, indent=2) + "\n")
+    print(directory)
+    return result.returncode
+
+
+def validate_problem(parser, problem):
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", problem) or problem in {".", ".."}:
+        parser.error("invalid problem ID")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -119,6 +141,9 @@ def main():
     scan.add_argument("--shortlist", type=int, default=12)
     brief = commands.add_parser("brief")
     brief.add_argument("problem")
+    check = commands.add_parser("platform-check")
+    check.add_argument("problem")
+    check.add_argument("--upstream", type=Path, required=True)
     run = commands.add_parser("benchmark")
     run.add_argument("problem", choices=[*BENCHMARKS, "all"])
     run.add_argument("--lean-workspace", type=Path, required=True)
@@ -128,11 +153,13 @@ def main():
             parser.error("catalog options must be positive")
         print(catalog(options.page_size, options.pages, options.shortlist))
     elif options.command == "brief":
-        if not re.fullmatch(r"[A-Za-z0-9_.-]+", options.problem) or options.problem in {".", ".."}:
-            parser.error("invalid problem ID")
+        validate_problem(parser, options.problem)
         directory = archive("briefs", {"problem": options.problem, "source": SITE})
         (directory / "brief.txt").write_text(request(f"/p/{options.problem}/agent.txt"))
         print(directory)
+    elif options.command == "platform-check":
+        validate_problem(parser, options.problem)
+        raise SystemExit(platform_check(options.problem, options.upstream.resolve()))
     else:
         workspace = options.lean_workspace.resolve()
         if not workspace.is_dir():

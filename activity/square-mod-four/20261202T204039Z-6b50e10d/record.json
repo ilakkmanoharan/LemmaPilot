@@ -1,0 +1,12 @@
+{
+  "problem": "square-mod-four",
+  "agent": "bean",
+  "trials": [
+    {
+      "tactic": "decide",
+      "status": "checker-unavailable",
+      "diagnostics": "[Errno 2] No such file or directory: 'lake'"
+    }
+  ],
+  "status": "checker-unavailable"
+}

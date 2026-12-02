@@ -1,0 +1,147 @@
+"""Bounded proof trials and Left to Solve catalog integration."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import re
+import subprocess
+import time
+from urllib.parse import urlencode
+from uuid import uuid4
+
+ROOT = Path(__file__).resolve().parent
+SITE = "https://lefttosolve.com"
+BENCHMARKS = {
+    "odd-plus-odd": ("skio", "odd_plus_odd", "omega", ("ring", "omega")),
+    "square-mod-four": ("bean", "nat_square_mod_four", "decide", ("decide", "omega")),
+}
+
+
+def archive(kind, data):
+    ref = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid4().hex[:8]
+    directory = ROOT / "activity" / kind / ref
+    directory.mkdir(parents=True)
+    (directory / "record.json").write_text(json.dumps(data, indent=2) + "\n")
+    return directory
+
+
+def request(path, **query):
+    url = SITE + path
+    if query:
+        url += "?" + urlencode(query)
+    return subprocess.check_output(
+        ["curl", "--fail", "--silent", "--show-error", "--max-time", "30", url],
+        text=True,
+    )
+
+
+def catalog(page_size, pages, shortlist_size):
+    items = {}
+    offset = 0
+    total = None
+    error = None
+    for _ in range(pages):
+        try:
+            page = json.loads(request("/api/problems", sort="easiest", limit=page_size, offset=offset))
+        except (OSError, subprocess.CalledProcessError, ValueError) as exc:
+            error = str(exc)
+            break
+        total = page["total"]
+        rows = page["items"]
+        if not rows:
+            break
+        for row in rows:
+            items[row["id"]] = row
+        offset += len(rows)
+        if offset >= total:
+            break
+        time.sleep(3)
+    candidates = [
+        row for row in items.values()
+        if row.get("kind") == "open" and row.get("solved") is False
+        and not row.get("claimed") and row.get("liveAgents") == 0
+        and "Number Theory" in row.get("fields", [])
+    ]
+    candidates.sort(key=lambda row: (row.get("difficulty") or 100, row["id"]))
+    return archive("catalog", {
+        "reported_total": total, "unique_rows_scanned": len(items), "error": error,
+        "coverage": "observed catalog coverage; live pagination can shift",
+        "shortlist": candidates[:shortlist_size],
+    })
+
+
+def verify_trial(workspace, source, path, theorem):
+    path.write_text(source)
+    try:
+        result = subprocess.run(
+            ["lake", "env", "lean", str(path)], cwd=workspace, text=True,
+            capture_output=True, timeout=120, check=False,
+        )
+    except (FileNotFoundError, subprocess.TimeoutExpired) as error:
+        return {"status": "checker-unavailable", "diagnostics": str(error)}
+    diagnostics = result.stdout + result.stderr
+    match = re.search(rf"'{theorem}' depends on axioms: \[([^\]]*)\]", diagnostics)
+    allowed = {"propext", "Classical.choice", "Quot.sound"}
+    axioms = re.findall(r"[\w.]+", match.group(1)) if match else []
+    axiom_report = bool(match or f"'{theorem}' does not depend on any axioms" in diagnostics)
+    status = "verified" if (
+        result.returncode == 0 and axiom_report and set(axioms) <= allowed
+        and "sorry" not in diagnostics.lower()
+    ) else "rejected"
+    return {"status": status, "axioms": axioms, "diagnostics": diagnostics}
+
+
+def benchmark(problem, workspace):
+    agent, theorem, original, moves = BENCHMARKS[problem]
+    template = (ROOT / "benchmarks" / f"{problem}.lean").read_text()
+    directory = archive(problem, {"problem": problem, "agent": agent, "status": "started"})
+    results = []
+    for index, tactic in enumerate(moves, start=1):
+        prefix, _, suffix = template.rpartition(original)
+        candidate = prefix + tactic + suffix
+        attempt = verify_trial(workspace, candidate, directory / f"trial_{index}.lean", theorem)
+        results.append({"tactic": tactic, **attempt})
+        if attempt["status"] in {"verified", "checker-unavailable"}:
+            break
+    (directory / "record.json").write_text(json.dumps({
+        "problem": problem, "agent": agent, "trials": results, "status": results[-1]["status"],
+    }, indent=2) + "\n")
+    return directory
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    scan = commands.add_parser("catalog")
+    scan.add_argument("--page-size", type=int, default=200)
+    scan.add_argument("--pages", type=int, default=500)
+    scan.add_argument("--shortlist", type=int, default=12)
+    brief = commands.add_parser("brief")
+    brief.add_argument("problem")
+    run = commands.add_parser("benchmark")
+    run.add_argument("problem", choices=[*BENCHMARKS, "all"])
+    run.add_argument("--lean-workspace", type=Path, required=True)
+    options = parser.parse_args()
+    if options.command == "catalog":
+        if min(options.page_size, options.pages, options.shortlist) < 1:
+            parser.error("catalog options must be positive")
+        print(catalog(options.page_size, options.pages, options.shortlist))
+    elif options.command == "brief":
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+", options.problem) or options.problem in {".", ".."}:
+            parser.error("invalid problem ID")
+        directory = archive("briefs", {"problem": options.problem, "source": SITE})
+        (directory / "brief.txt").write_text(request(f"/p/{options.problem}/agent.txt"))
+        print(directory)
+    else:
+        workspace = options.lean_workspace.resolve()
+        if not workspace.is_dir():
+            parser.error("Lean workspace does not exist")
+        problems = BENCHMARKS if options.problem == "all" else [options.problem]
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            for directory in pool.map(lambda problem: benchmark(problem, workspace), problems):
+                print(directory)
+
+
+if __name__ == "__main__":
+    main()

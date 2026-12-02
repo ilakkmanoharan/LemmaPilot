@@ -1,0 +1,12 @@
+{
+  "problem": "odd-plus-odd",
+  "agent": "skio",
+  "trials": [
+    {
+      "tactic": "ring",
+      "status": "checker-unavailable",
+      "diagnostics": "[Errno 2] No such file or directory: 'lake'"
+    }
+  ],
+  "status": "checker-unavailable"
+}

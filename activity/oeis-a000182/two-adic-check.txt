@@ -1,0 +1,2 @@
+'tangentStep_pair_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'tangentSteps_even_iterate' depends on axioms: [propext, Classical.choice, Quot.sound]

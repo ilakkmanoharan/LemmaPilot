@@ -1,0 +1,16 @@
+{
+  "problem": "odd-plus-odd",
+  "agent": "skio",
+  "trials": [
+    {
+      "tactic": "omega",
+      "status": "verified",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "diagnostics": "'odd_plus_odd' depends on axioms: [propext, Quot.sound]\n"
+    }
+  ],
+  "status": "verified"
+}

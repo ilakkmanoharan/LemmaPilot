@@ -1,0 +1,19 @@
+{
+  "problem": "square-mod-four",
+  "agent": "bean",
+  "trials": [
+    {
+      "tactic": "decide",
+      "status": "checker-unavailable",
+      "axioms": [],
+      "diagnostics": "activity/square-mod-four/20261202T204735Z-3e0b3eeb/trial_1.lean:1:0: error: failed to open file '<lean>/lib/lean/Init.olean.server': No such file or directory\n"
+    },
+    {
+      "tactic": "omega",
+      "status": "checker-unavailable",
+      "axioms": [],
+      "diagnostics": "activity/square-mod-four/20261202T204735Z-3e0b3eeb/trial_2.lean:1:0: error: failed to open file '<lean>/lib/lean/Init.olean.server': No such file or directory\n"
+    }
+  ],
+  "status": "checker-unavailable"
+}

@@ -2,18 +2,18 @@
 
 LemmaPilot is a starter for neuro-symbolic proof search with Lean 4 and Left to Solve. **Skio** proposes witnesses and arithmetic arguments. **Bean** tries small finite reductions and residue arguments. Lean checks the resulting theorem and reports its axioms.
 
-The initial search uses hand-ranked tactic candidates against fixed benchmark statements. A learned ranker is a future integration point. It can score candidate tactics from the theorem, goal, and diagnostics while the Lean checker continues to determine proof validity. The two benchmarks can run independently in parallel.
+The initial search uses hand-ranked tactic candidates against fixed benchmark statements. Pass `--policy /path/to/scorer` to plug in a local model. The executable reads JSON with the theorem statement, remaining moves and previous checker diagnostics on stdin. It returns a JSON object mapping each move to a finite numeric score. LemmaPilot tries the highest-scoring move and passes any resulting diagnostics back for the next selection. Model weights are supplied separately. The two benchmarks can run independently in parallel.
 
 ## Run
 
 ```sh
-python3 pilot.py benchmark all --lean-workspace /path/to/mathlib-project
+python3 pilot.py benchmark all --lean /path/to/lean
 python3 pilot.py catalog --pages 500
 python3 pilot.py brief PROBLEM_ID
 python3 pilot.py platform-check PROBLEM_ID --upstream /path/to/open-math-agents
 ```
 
-Benchmarks require a Mathlib project with the Lean toolchain and its build cache installed. Catalog and brief commands use the public Left to Solve API and save a local record. Live catalog pagination can shift while rows are being scanned.
+The two benchmarks use core Lean and were checked with Lean 4.33.1. A Mathlib proof can use a configured Lake workspace. Catalog and brief commands use the public Left to Solve API and save a local record. Live catalog pagination can shift while rows are being scanned.
 
 ## Left to Solve
 

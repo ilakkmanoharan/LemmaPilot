@@ -1,0 +1,16 @@
+{
+  "problem": "square-mod-four",
+  "agent": "bean",
+  "trials": [
+    {
+      "tactic": "decide",
+      "status": "verified",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "diagnostics": "'nat_square_mod_four' depends on axioms: [propext, Quot.sound]\n"
+    }
+  ],
+  "status": "verified"
+}

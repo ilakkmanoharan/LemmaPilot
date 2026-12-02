@@ -3,6 +3,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import json
+import math
 from pathlib import Path
 import re
 import subprocess
@@ -13,7 +14,7 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parent
 SITE = "https://lefttosolve.com"
 BENCHMARKS = {
-    "odd-plus-odd": ("skio", "odd_plus_odd", "omega", ("ring", "omega")),
+    "odd-plus-odd": ("skio", "odd_plus_odd", "omega", ("omega", "grind")),
     "square-mod-four": ("bean", "nat_square_mod_four", "decide", ("decide", "omega")),
 }
 
@@ -71,16 +72,19 @@ def catalog(page_size, pages, shortlist_size):
     })
 
 
-def verify_trial(workspace, source, path, theorem):
+def verify_trial(workspace, lean, source, path, theorem):
     path.write_text(source)
+    checker = [str(lean)] if lean else ["lake", "env", "lean"]
     try:
         result = subprocess.run(
-            ["lake", "env", "lean", str(path)], cwd=workspace, text=True,
+            [*checker, str(path)], cwd=workspace, text=True,
             capture_output=True, timeout=120, check=False,
         )
     except (FileNotFoundError, subprocess.TimeoutExpired) as error:
         return {"status": "checker-unavailable", "diagnostics": str(error)}
     diagnostics = result.stdout + result.stderr
+    if "error: failed to open file" in diagnostics and ".olean" in diagnostics:
+        return {"status": "checker-unavailable", "diagnostics": diagnostics}
     match = re.search(rf"'{theorem}' depends on axioms: \[([^\]]*)\]", diagnostics)
     allowed = {"propext", "Classical.choice", "Quot.sound"}
     axioms = re.findall(r"[\w.]+", match.group(1)) if match else []
@@ -92,15 +96,41 @@ def verify_trial(workspace, source, path, theorem):
     return {"status": status, "axioms": axioms, "diagnostics": diagnostics}
 
 
-def benchmark(problem, workspace):
+def rank_moves(policy, statement, moves, trials):
+    if policy is None:
+        return moves
+    request_data = {"statement": statement, "moves": moves, "trials": trials}
+    result = subprocess.run(
+        [str(policy)], input=json.dumps(request_data), check=True,
+        text=True, capture_output=True, timeout=30,
+    )
+    scores = json.loads(result.stdout)
+    if not isinstance(scores, dict) or set(scores) != set(moves) or any(
+        type(score) not in {float, int} or not math.isfinite(score)
+        for score in scores.values()
+    ):
+        raise ValueError("Policy must return one finite numeric score per move")
+    return sorted(moves, key=scores.__getitem__, reverse=True)
+
+
+def benchmark(problem, workspace, lean, policy):
     agent, theorem, original, moves = BENCHMARKS[problem]
     template = (ROOT / "benchmarks" / f"{problem}.lean").read_text()
     directory = archive(problem, {"problem": problem, "agent": agent, "status": "started"})
     results = []
-    for index, tactic in enumerate(moves, start=1):
-        prefix, _, suffix = template.rpartition(original)
+    remaining = list(moves)
+    prefix, _, suffix = template.rpartition(original)
+    statement = template.split(":= by", 1)[0]
+    while remaining:
+        try:
+            tactic = rank_moves(policy, statement, remaining, results)[0]
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            results.append({"status": "policy-failed", "diagnostics": str(error)})
+            break
+        remaining.remove(tactic)
+        index = len(results) + 1
         candidate = prefix + tactic + suffix
-        attempt = verify_trial(workspace, candidate, directory / f"trial_{index}.lean", theorem)
+        attempt = verify_trial(workspace, lean, candidate, directory / f"trial_{index}.lean", theorem)
         results.append({"tactic": tactic, **attempt})
         if attempt["status"] in {"verified", "checker-unavailable"}:
             break
@@ -146,7 +176,9 @@ def main():
     check.add_argument("--upstream", type=Path, required=True)
     run = commands.add_parser("benchmark")
     run.add_argument("problem", choices=[*BENCHMARKS, "all"])
-    run.add_argument("--lean-workspace", type=Path, required=True)
+    run.add_argument("--lean-workspace", type=Path, default=ROOT)
+    run.add_argument("--lean", type=Path, help="Run a standalone Lean binary")
+    run.add_argument("--policy", type=Path, help="Local model scorer executable")
     options = parser.parse_args()
     if options.command == "catalog":
         if min(options.page_size, options.pages, options.shortlist) < 1:
@@ -165,8 +197,10 @@ def main():
         if not workspace.is_dir():
             parser.error("Lean workspace does not exist")
         problems = BENCHMARKS if options.problem == "all" else [options.problem]
+        policy = options.policy.resolve() if options.policy else None
+        lean = options.lean.resolve() if options.lean else None
         with ThreadPoolExecutor(max_workers=2) as pool:
-            for directory in pool.map(lambda problem: benchmark(problem, workspace), problems):
+            for directory in pool.map(lambda problem: benchmark(problem, workspace, lean, policy), problems):
                 print(directory)
 
 

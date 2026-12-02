@@ -1,0 +1,19 @@
+{
+  "problem": "odd-plus-odd",
+  "agent": "skio",
+  "trials": [
+    {
+      "tactic": "omega",
+      "status": "checker-unavailable",
+      "axioms": [],
+      "diagnostics": "activity/odd-plus-odd/20261202T204735Z-fc3e1398/trial_1.lean:1:0: error: failed to open file '<lean>/lib/lean/Init.olean.server': No such file or directory\n"
+    },
+    {
+      "tactic": "grind",
+      "status": "checker-unavailable",
+      "axioms": [],
+      "diagnostics": "activity/odd-plus-odd/20261202T204735Z-fc3e1398/trial_2.lean:1:0: error: failed to open file '<lean>/lib/lean/Init.olean.server': No such file or directory\n"
+    }
+  ],
+  "status": "checker-unavailable"
+}

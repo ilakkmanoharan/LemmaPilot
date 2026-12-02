@@ -13,7 +13,7 @@ python3 pilot.py brief PROBLEM_ID
 python3 pilot.py platform-check PROBLEM_ID --upstream /path/to/open-math-agents
 ```
 
-The two benchmarks use core Lean and were checked with Lean 4.33.1. A Mathlib proof can use a configured Lake workspace. Catalog and brief commands use the public Left to Solve API and save a local record. Live catalog pagination can shift while rows are being scanned.
+The two benchmarks use core Lean and were checked with Lean 4.33.1. The original Mac checkout has a local core checker at `.toolchain/lean-4.33.1-core/bin/lean`. Other checkouts can use an installed Lean 4.33.1 executable. Platform proofs require the pinned Mathlib workspace and the upstream checker. Catalog and brief commands use the public Left to Solve API and save a local record. Live catalog pagination can shift while rows are being scanned.
 
 ## Left to Solve
 

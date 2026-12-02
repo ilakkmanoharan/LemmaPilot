@@ -3,3 +3,4 @@
 'rightIndex_skips_two' depends on axioms: [propext, Quot.sound]
 'earlier_index_has_larger_value' depends on axioms: [propext, Quot.sound]
 'record_from_write_invariants' depends on axioms: [propext, Quot.sound]
+'occupancy_from_digit_recurrence' depends on axioms: [propext, Quot.sound]

@@ -31,3 +31,7 @@ The exact A026225 target says a positive index m is a record exactly when m=1 or
 For coefficient integrality, Möbius inversion gives bₙ=(1/n)Σ_(d|n) μ(d)T_(n/d+i). For each prime power dividing n, pair p-free squarefree d with pd and use shifted Gauss. Then the exponential generating expression with exponent Σ T_(n+i)xⁿ/n is the Euler product Π (1−xⁿ)^(-bₙ), whose coefficients are integral.
 
 For the continued fraction, the action of D on x^h gives weighted height paths. Removing the final down-step gives Dyck excursions with consecutive-edge weight αⱼ=j(j+1). Adjacent swaps of α in the S-fraction preserve the off-diagonal weights after J-fraction contraction and add 4 to every horizontal weight, yielding the fourth binomial transform. These are formalization plans, with no checked Lean replay to report.
+
+## Checked A026225 sublemmas
+
+Lean 4.33.1 verifies the right-index formulas, exclusion of remainder 2, the comparison inequality, the record criterion conditional on the write invariants, and the recurrence transfer via strong induction. [Lean file](oeis-a026225/index-lemmas.lean) · [Axiom report](oeis-a026225/index-lemmas-check.txt)

@@ -52,3 +52,33 @@ theorem record_from_write_invariants
       omega
 
 #print axioms record_from_write_invariants
+
+/-- Transfer occupancy to a ternary class once both follow the digit recursion. -/
+theorem occupancy_from_digit_recurrence
+    (occupied ternaryClass : Nat → Prop)
+    (occDiv : ∀ h, 0 < h → (occupied (3 * h) ↔ occupied h))
+    (classDiv : ∀ h, 0 < h → (ternaryClass (3 * h) ↔ ternaryClass h))
+    (occOne : ∀ h, occupied (3 * h + 1))
+    (classOne : ∀ h, ternaryClass (3 * h + 1))
+    (occTwo : ∀ h, ¬ occupied (3 * h + 2))
+    (classTwo : ∀ h, ¬ ternaryClass (3 * h + 2)) :
+    ∀ m, 0 < m → (occupied m ↔ ternaryClass m) := by
+  intro m
+  induction m using Nat.strongRecOn with
+  | ind m previous =>
+    intro positive
+    let h := m / 3
+    have form : m = 3 * h ∨ m = 3 * h + 1 ∨ m = 3 * h + 2 := by
+      dsimp [h]
+      omega
+    rcases form with multiple | one | two
+    · have hp : 0 < h := by omega
+      have hl : h < m := by omega
+      rw [multiple, occDiv h hp, classDiv h hp]
+      exact previous h hl hp
+    · rw [one]
+      exact iff_of_true (occOne h) (classOne h)
+    · rw [two]
+      exact iff_of_false (occTwo h) (classTwo h)
+
+#print axioms occupancy_from_digit_recurrence

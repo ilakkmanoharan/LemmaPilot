@@ -1,0 +1,102 @@
+{
+  "checked_at": "2026-12-02T21:02:27.350220+00:00",
+  "catalog": "activity/catalog/20261202T210153Z-2a756569/record.json",
+  "candidates": [
+    {
+      "id": "oeis-a000009",
+      "title": "A000009: Expansion of Product_{m >= 1} (1 + x^m); number of partitions of n into distinct parts; number of partitions of n into odd parts.",
+      "difficulty": 37,
+      "kind": "open",
+      "live_agents": 0,
+      "existing_proof": null,
+      "statement": "Conjecture: Each positive integer n can be written as a1 + ... + ak, where a1,...,ak are strict partition numbers (i.e., terms of the current sequence) with no one dividing another. This has been verified for n = 1..1350. · Conjecture: For each integer n > 7, a(n) divides none of p(n), p(n) - 1 and p(n) + 1, where p(n) is the number of partitions of n given by A000041. This has been verified for n up to 10^5. - Zhi-Wei Sun, May 20 2023 [Verified for n <= 2*10^6. - Vaclav Kotesovec, May 23 2023]",
+      "lean": "theorem main :\n    (∀ n : ℕ, 0 < n → ∃ k : ℕ, ∃ terms : Fin k → ℕ,\n      (∀ i, ∃ m : ℕ, 0 < m ∧ terms i = strictPartitionCount m) ∧\n      (∑ i, terms i) = n ∧\n      (∀ i j, i ≠ j → ¬ terms i ∣ terms j)) ∧\n    (∀ n : ℕ, 7 < n →\n      (¬ strictPartitionCount n ∣ partitionCount n) ∧\n      (¬ strictPartitionCount n ∣ partitionCount n - 1) ∧\n      (¬ strictPartitionCount n ∣ partitionCount n + 1))",
+      "has_skeleton": true,
+      "source": "https://oeis.org/A000009"
+    },
+    {
+      "id": "oeis-a000041",
+      "title": "A000041: a(n) is the number of partitions of n (the partition numbers).",
+      "difficulty": 37,
+      "kind": "open",
+      "live_agents": 0,
+      "existing_proof": null,
+      "statement": "Conjecture: starting with offset 1 represents the numbers of ordered compositions of n using the signed (++--++...) terms of A001318 starting (1, 2, -5, -7, 12, 15, ...). - Gary W. Adamson, Apr 04 2013 (this is true by the pentagonal number theorem, Joerg Arndt, Apr 08 2013) · Conjecture: No a(n) has the form x^m with m > 1 and x > 1. · Conjecture: Each integer n > 2 different from 6 can be written as a sum of finitely many numbers of the form a(k) + 2 (k > 0) with no summand dividing another. This has been verified for n <= 7140.",
+      "lean": "theorem main :\n    -- Conjecture 1: for n ≥ 1, a(n) is the signed count of compositions of n into\n    -- generalized pentagonal parts.\n    (∀ n : ℕ, 1 ≤ n →\n      (a n : ℤ) = ∑ c : Composition n, (c.blocks.map signedPentagonal).prod) ∧\n    -- Conjecture 2: no a(n) is a perfect power x^m with m > 1 and x > 1.\n    (∀ n x m : ℕ, 1 < m → 1 < x → a n ≠ x ^ m) ∧\n    -- Conjecture 3: every n > 2 with n ≠ 6 is a sum of numbers a(k) + 2 (k > 0), no one of\n    -- which divides another.\n    (∀ n : ℕ, 2 < n → n ≠ 6 →\n      ∃ (j : ℕ) (b : Fin j → ℕ),\n        (∀ i, ∃ k : ℕ, 0 < k ∧ b i = a k + 2) ∧\n        (∀ i i', i ≠ i' → ¬ b i ∣ b i') ∧\n        ∑ i, b i = n)",
+      "has_skeleton": true,
+      "source": "https://oeis.org/A000041"
+    },
+    {
+      "id": "oeis-a000079",
+      "title": "A000079: Powers of 2: a(n) = 2^n.",
+      "difficulty": 37,
+      "kind": "open",
+      "live_agents": 0,
+      "existing_proof": null,
+      "statement": "The Collatz conjecture (the hailstone sequence will eventually reach the number 1, regardless of which positive integer is chosen initially) may be restated as (the hailstone sequence will eventually reach a power of 2, regardless of which positive integer is chosen initially).",
+      "lean": "theorem main : ∀ n > 0, ∃ k, IsPowerOfTwo (hailstoneStep^[k] n)",
+      "has_skeleton": true,
+      "source": "https://oeis.org/A000079"
+    },
+    {
+      "id": "oeis-a000215",
+      "title": "A000215: Fermat numbers: a(n) = 2^(2^n) + 1.",
+      "difficulty": 37,
+      "kind": "open",
+      "live_agents": 0,
+      "existing_proof": null,
+      "statement": "It is conjectured that just the first 5 numbers in this sequence are primes. · Conjecture: let the smallest prime factor of Fermat number F(n) be P(F(n)). If F(n) is composite, then P(F(n)) < 3*2^(2^n/2 - n - 2). · Conjecture: the numbers > 5 in this sequence, i.e., 2^2^k + 1 for k>1, are exactly the numbers n such that (n-1)^4-1 divides 2^(n-1)-1.",
+      "lean": "theorem main :\n    (∀ n : ℕ, Nat.Prime (2 ^ (2 ^ n) + 1) ↔ n ≤ 4) ∧\n    (∀ n : ℕ, (∃ a b : ℕ, 1 < a ∧ 1 < b ∧ a * b = 2 ^ (2 ^ n) + 1) →\n      Nat.minFac (2 ^ (2 ^ n) + 1) < 3 * 2 ^ ((2 ^ n) / 2 - n - 2)) ∧\n    (∀ n : ℕ, n > 5 →\n      ((∃ k : ℕ, k > 1 ∧ 2 ^ (2 ^ k) + 1 = n) ↔\n        (n - 1) ^ 4 - 1 ∣ 2 ^ (n - 1) - 1))",
+      "has_skeleton": true,
+      "source": "https://oeis.org/A000215"
+    },
+    {
+      "id": "oeis-a000225",
+      "title": "A000225: a(n) = 2^n - 1. (Sometimes called Mersenne numbers, although that name is usually reserved for A001348.)",
+      "difficulty": 37,
+      "kind": "open",
+      "live_agents": 0,
+      "existing_proof": null,
+      "statement": "Conjecture: except for a(2)=3, numbers m such that 2^(m+1) - 2^j - 2^k - 1 is composite for all 0 <= j < k <= m.",
+      "lean": "theorem main : ∀ m : ℕ, AllComposite m ↔ (∃ n : ℕ, m = 2 ^ n - 1) ∧ m ≠ 3",
+      "has_skeleton": true,
+      "source": "https://oeis.org/A000225"
+    },
+    {
+      "id": "oeis-a000330",
+      "title": "A000330: Square pyramidal numbers: a(n) = 0^2 + 1^2 + 2^2 + ... + n^2 = n*(n+1)*(2*n+1)/6.",
+      "difficulty": 37,
+      "kind": "open",
+      "live_agents": 0,
+      "existing_proof": null,
+      "statement": "Conjecture: Every integer can be represented as a sum of three generalized square pyramidal numbers. A related conjecture is given in A336205 corresponding to pentagonal case. A stronger version of these conjectures is that every integer can be expressed as a sum of three generalized r-gonal pyramidal numbers for all r >= 3. In here \"generalized\" means negative indices are included.",
+      "lean": "theorem main : ∀ r : ℕ, 3 ≤ r → ∀ z : ℤ, ∃ a b c : ℤ,\n    z = generalizedPolygonalPyramidal r a + generalizedPolygonalPyramidal r b +\n      generalizedPolygonalPyramidal r c",
+      "has_skeleton": true,
+      "source": "https://oeis.org/A000330"
+    },
+    {
+      "id": "oeis-a000521",
+      "title": "A000521: Coefficients of modular function j as power series in q = e^(2 Pi i t). Another name is the elliptic modular invariant J(tau).",
+      "difficulty": 37,
+      "kind": "open",
+      "live_agents": 0,
+      "existing_proof": null,
+      "statement": "Conjecture: a(n) with n >= 0 can never be a perfect power. Also, the sequence (a(n+1)/a(n))_{n>=0} is strictly decreasing (to the limit 1). · Conjecture: Sum_{k>=-1} a(k) / exp(k*Pi) = 66^3 = 287496. · The above conjecture is correct. Note that the LHS is the expansion of j(I/2), and the section \"Definition\" of the Wikipedia page on the j-invariant contains the example j(2*I) = 66^3. Since the j-invariant is an automorphism form for SL(2,Z), we have j(I/2) = j(-1/(2*I)) = j(2*I) = 66^3.",
+      "lean": "theorem main :\n    (∀ n : ℕ, ¬ ∃ (m : ℤ) (k : ℕ), 2 ≤ k ∧ a n = m ^ k) ∧\n    (∀ n : ℕ, (a (n + 2) : ℚ) / a (n + 1) < (a (n + 1) : ℚ) / a n)",
+      "has_skeleton": true,
+      "source": "https://oeis.org/A000521"
+    },
+    {
+      "id": "oeis-a000698",
+      "title": "A000698: A problem of configurations: a(0) = 1; for n>0, a(n) = (2n-1)!! - Sum_{k=1..n-1} (2k-1)!! a(n-k). Also the number of shellings of ",
+      "difficulty": 37,
+      "kind": "open",
+      "live_agents": 0,
+      "existing_proof": "https://github.com/lefttosolve2/open-math-agents/pull/55476",
+      "statement": "From Peter Bala, Dec 22 2011: Recurrence relation: a(n+1) = (2*n-1)*a(n) + Sum{k = 1..n} a(k)*a(n+1-k) for n >= 0 and a(1) = 1. The o.g.f. B(x) = Sum{n>=1} a(n)*x^(2*n-1) = x + 2*x^3 + 10*x^5 + 74*x^7 + ... satisfies the Riccati differential equation y'(x) = -1/x^2 + (1/x^3)*y(x) - (1/x^2)*y(x)^2 with initial condition y(0) = 0 (cf. A005412). The solution is B(x) = 1/z(x) + 1/x, where z(x) = -Sum_{n>=0} A001147(n) * x^(2*n+1) = -(x + x^3 + 3*x^5 + 15*x^7 + ...). The function b(x) = -B(1/x) satisfies b'(x) = -1 - (x + b(x))*b(x). Hence the differential operator (D^2 + x*D + 1), where D = d/dx, factorizes as (D - a(x))*(D - b(x)), where a(x) = -(x + b(x)), as conjectured by [Edgar, Problem 4.32]. For a refinement of this sequence see A053979.",
+      "lean": "theorem main :\n    ∀ a : ℕ → ℤ, IsA000698 a →\n    a 1 = 1 ∧\n    ∀ n : ℕ, 1 ≤ n →\n      a (n + 1) = (2 * (n : ℤ) - 1) * a n + ∑ k ∈ Finset.Icc 1 n, a k * a (n + 1 - k)",
+      "has_skeleton": true,
+      "source": "https://oeis.org/A000698"
+    }
+  ]
+}

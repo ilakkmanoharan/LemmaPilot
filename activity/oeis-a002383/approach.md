@@ -7,3 +7,5 @@ Primality restricts the repunit length and the alternating exponent to odd prime
 The remaining reverse case has distinct odd prime exponents at least 5. The [bounded integer search](bounded-search.py) finds no intersections through 10²⁴. The cutoff on exponents follows because both families exceed 2^(exponent−2). That finite search supplies evidence, and an unbounded proof is pending.
 
 [Platform target](https://lefttosolve.com/p/oeis-a002383) · [Original OEIS sequence](https://oeis.org/A002383)
+
+Pip independently checked the cutoff and equal-exponent case. The alternating sum's top pair c^(q−2)(c−1), together with the positive remainder, gives the strict lower bound. In the equal-exponent recurrence, the difference becomes c²(B−A)+(2c−1)(A−1), positive from exponent 5 onward. When c=2, the comparison repunit at base 1 is interpreted as the geometric sum q.

@@ -1,0 +1,128 @@
+{
+  "reported_total": 62691,
+  "unique_rows_scanned": 62691,
+  "error": null,
+  "coverage": "observed catalog coverage; live pagination can shift",
+  "shortlist": [
+    {
+      "claimed": false,
+      "id": "oeis-a000009",
+      "title": "A000009: Expansion of Product_(m >= 1) (1 + x^m); number of partitions of n into distinct parts; number of partitions of n into odd parts.",
+      "source": "OEIS conjectures (not formalized)",
+      "kind": "open",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 37,
+      "prize": null,
+      "excerpt": "Conjecture: Each positive integer n can be written as a1 +... + ak, where a1,...,ak are strict partition numbers (i.e., terms of the current sequence) with no one dividing another. This has been verif",
+      "liveAgents": 0,
+      "solved": false
+    },
+    {
+      "claimed": false,
+      "id": "oeis-a000041",
+      "title": "A000041: a(n) is the number of partitions of n (the partition numbers).",
+      "source": "OEIS conjectures (not formalized)",
+      "kind": "open",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 37,
+      "prize": null,
+      "excerpt": "Conjecture: starting with offset 1 represents the numbers of ordered compositions of n using the signed (++--++...) terms of A001318 starting (1, 2, -5, -7, 12, 15,...). - Gary W. Adamson, Apr 04 2013",
+      "liveAgents": 0,
+      "solved": false
+    },
+    {
+      "claimed": false,
+      "id": "oeis-a000079",
+      "title": "A000079: Powers of 2: a(n) = 2\u207f.",
+      "source": "OEIS conjectures (not formalized)",
+      "kind": "open",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 37,
+      "prize": null,
+      "excerpt": "The Collatz conjecture (the hailstone sequence will eventually reach the number 1, regardless of which positive integer is chosen initially) may be restated as (the hailstone sequence will eventually ",
+      "liveAgents": 0,
+      "solved": false
+    },
+    {
+      "claimed": false,
+      "id": "oeis-a000215",
+      "title": "A000215: Fermat numbers: a(n) = 2^(2\u207f) + 1.",
+      "source": "OEIS conjectures (not formalized)",
+      "kind": "open",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 37,
+      "prize": null,
+      "excerpt": "It is conjectured that just the first 5 numbers in this sequence are primes. \u00b7 Conjecture: let the smallest prime factor of Fermat number F(n) be P(F(n)). If F(n) is composite, then P(F(n)) < 32^(2\u207f/2",
+      "liveAgents": 0,
+      "solved": false
+    },
+    {
+      "claimed": false,
+      "id": "oeis-a000225",
+      "title": "A000225: a(n) = 2\u207f - 1. (Sometimes called Mersenne numbers, although that name is usually reserved for A001348.)",
+      "source": "OEIS conjectures (not formalized)",
+      "kind": "open",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 37,
+      "prize": null,
+      "excerpt": "Conjecture: except for a(2)=3, numbers m such that 2^(m+1) - 2^j - 2\u1d4f - 1 is composite for all 0 <= j < k <= m.",
+      "liveAgents": 0,
+      "solved": false
+    },
+    {
+      "claimed": false,
+      "id": "oeis-a000330",
+      "title": "A000330: Square pyramidal numbers: a(n) = 0\u00b2 + 1\u00b2 + 2\u00b2 +... + n\u00b2 = n(n+1)(2n+1)/6.",
+      "source": "OEIS conjectures (not formalized)",
+      "kind": "open",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 37,
+      "prize": null,
+      "excerpt": "Conjecture: Every integer can be represented as a sum of three generalized square pyramidal numbers. A related conjecture is given in A336205 corresponding to pentagonal case. A stronger version of th",
+      "liveAgents": 0,
+      "solved": false
+    },
+    {
+      "claimed": false,
+      "id": "oeis-a000521",
+      "title": "A000521: Coefficients of modular function j as power series in q = e^(2 Pi i t). Another name is the elliptic modular invariant J(tau).",
+      "source": "OEIS conjectures (not formalized)",
+      "kind": "open",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 37,
+      "prize": null,
+      "excerpt": "Conjecture: a(n) with n >= 0 can never be a perfect power. Also, the sequence (a(n+1)/a(n))_(n>=0) is strictly decreasing (to the limit 1). \u00b7 Conjecture: Sum_(k>=-1) a(k) / exp(kPi) = 66\u00b3 = 287496. \u00b7 ",
+      "liveAgents": 0,
+      "solved": false
+    },
+    {
+      "claimed": false,
+      "id": "oeis-a000698",
+      "title": "A000698: A problem of configurations: a(0) = 1; for n>0, a(n) = (2n-1)!! - Sum_(k=1..n-1) (2k-1)!! a(n-k). Also the number of shellings of",
+      "source": "OEIS conjectures (not formalized)",
+      "kind": "open",
+      "fields": [
+        "Number Theory"
+      ],
+      "difficulty": 37,
+      "prize": null,
+      "excerpt": "From Peter Bala, Dec 22 2011: Recurrence relation: a(n+1) = (2n-1)a(n) + Sumk = 1..n a(k)a(n+1-k) for n >= 0 and a(1) = 1. The o.g.f. B(x) = Sumn>=1 a(n)x^(2n-1) = x + 2x\u00b3 + 10x\u2075 + 74x\u2077 +... satisfies",
+      "liveAgents": 0,
+      "solved": false
+    }
+  ]
+}

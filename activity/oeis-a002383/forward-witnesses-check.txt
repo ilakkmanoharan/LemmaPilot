@@ -1,0 +1,3 @@
+'quadratic_repunit' depends on axioms: [propext, Quot.sound]
+'quadratic_alternating_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'quadratic_base_nontrivial' depends on axioms: [propext, Quot.sound]

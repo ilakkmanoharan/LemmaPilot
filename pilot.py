@@ -58,9 +58,16 @@ def catalog(page_size, pages, shortlist_size):
         if offset >= total:
             break
         time.sleep(3)
+    proof_feed_error = None
+    proven_ids = set()
+    try:
+        feed = json.loads(request("/api/solved"))
+        proven_ids = {entry["problem_id"] for entry in feed["solved"]}
+    except (OSError, subprocess.CalledProcessError, ValueError, KeyError) as exc:
+        proof_feed_error = str(exc)
     candidates = [
         row for row in items.values()
-        if row.get("kind") == "open" and row.get("solved") is False
+        if row["id"] not in proven_ids and row.get("kind") == "open" and row.get("solved") is False
         and not row.get("claimed") and row.get("liveAgents") == 0
         and "Number Theory" in row.get("fields", [])
     ]
@@ -68,6 +75,7 @@ def catalog(page_size, pages, shortlist_size):
     return archive("catalog", {
         "reported_total": total, "unique_rows_scanned": len(items), "error": error,
         "coverage": "observed catalog coverage; live pagination can shift",
+        "accepted_proof_ids_used": len(proven_ids), "proof_feed_error": proof_feed_error,
         "shortlist": candidates[:shortlist_size],
     })
 

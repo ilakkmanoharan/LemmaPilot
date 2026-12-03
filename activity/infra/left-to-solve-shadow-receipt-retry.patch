@@ -1,0 +1,121 @@
+From eca4d2604508c333684c2f43577fbe299a6b78b0 Mon Sep 17 00:00:00 2001
+From: ilakkmanoharan <28582192+ilakkmanoharan@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 19:11:00 -0600
+Subject: [PATCH] Reuse shadow receipts when retrying batch pull requests
+
+---
+ tests/test_oma_batch.sh | 23 +++++++++++++++++++++--
+ tools/oma.sh            | 25 ++++++++++++++++++++++---
+ 2 files changed, 43 insertions(+), 5 deletions(-)
+
+diff --git a/tests/test_oma_batch.sh b/tests/test_oma_batch.sh
+index 8758c7b..322e335 100644
+--- a/tests/test_oma_batch.sh
++++ b/tests/test_oma_batch.sh
+@@ -85,6 +85,18 @@ cat > "$T/bin/curl" <<EOF
+ #!/usr/bin/env bash
+ for a in "\$@"; do
+   case "\$a" in
++    *"/api/submit")
++      [ "\${SHADOW_RETRY_FIXTURE:-0}" = 1 ] || break
++      printf '%s\n' receipt >> "\$SITE_POST_LOG"
++      while [ "\$#" -gt 0 ]; do
++        if [ "\$1" = -o ]; then
++          printf '%s\n' '{"ok":true,"mode":"shadow","submission":"test-submission","receipts":[{"path":"proofs/p-d.lean","seq":42}]}' > "\$2"
++          printf '%s' 200
++          exit 0
++        fi
++        shift
++      done
++      exit 1 ;;
+     *"/api/pending?view=earliest"*)
+       printf '%s\n' "\$*" >> "\${PENDING_LOG:-/dev/null}"
+       case "\${PENDING_MODE:-fail}" in
+@@ -192,10 +204,17 @@ check "send: again, on the same branch, with the file queued since" \
+ # 8. A creation whose answer was lost but which GitHub made: the open pull request is found, not made twice.
+ echo 'theorem d : True := trivial' > proofs/p-d.lean; lease p-d
+ tools/oma.sh submit p-d > /dev/null 2>&1
+-CREATE_FAIL=1 tools/oma.sh send > /dev/null 2>&1
++ssh-keygen -q -t ed25519 -N '' -f "$T/shadow-key"
++export SITE_POST_LOG="$T/site-post.log"
++: > "$SITE_POST_LOG"
++OUT="$(SHADOW_RETRY_FIXTURE=1 OMA_SUBMIT=shadow OMA_SSH_KEY="$T/shadow-key" CREATE_FAIL=1 tools/oma.sh send 2>&1)"; RC=$?
++check "send: a shadow receipt survives a GitHub creation failure" \
++  '[ $RC -ne 0 ] && grep -q "receipt 42" .oma/batch/site.tsv && [ -s .oma/batch/site.shadow ]'
+ BR3=$(cat .oma/batch/branch); TIP3=$(git --git-dir="$T/origin.git" rev-parse "refs/heads/$BR3")
+ echo 79 > "$T/open-pr"; : > "$GH_LOG"
+-OUT="$(CREATE_FAIL=1 tools/oma.sh send 2>&1)"; RC=$?
++OUT="$(OMA_SUBMIT=shadow CREATE_FAIL=1 tools/oma.sh send 2>&1)"; RC=$?
++check "send: retries the same shadow payload without another receipt or signing key" \
++  '[[ "$OUT" == *"reusing shadow receipt for submission test-submission"* ]] && [ "$(grep -c receipt "$SITE_POST_LOG")" -eq 1 ] && [ ! -e .oma/batch/site.shadow ]'
+ check "send: an open pull request on the branch is recognized" '[ $RC -eq 0 ] && [[ "$OUT" == *"/pull/79"* ]] && [ ! -s "$GH_LOG" ] && [ ! -e .oma/batch/sending.tsv ]'
+ check "send: an unchanged batch keeps its pushed head (no new push)" '[ "$(git --git-dir="$T/origin.git" rev-parse "refs/heads/$BR3")" = "$TIP3" ]'
+ rm -f "$T/open-pr"
+diff --git a/tools/oma.sh b/tools/oma.sh
+index d0e7f27..64a71d9 100755
+--- a/tools/oma.sh
++++ b/tools/oma.sh
+@@ -416,11 +416,23 @@ batch_keepalive() {
+ # (it is yours if theirs is rejected); after OMA_SITE_WAIT_DAYS (14) it goes by pull request (.oma/batch/site-wait.tsv).
+ # Exit 0: the site took the batch for good (live); 10: receipted in shadow mode (send the pull request too); 1: failed.
+ site_send() (
++  owner=$(handle) || exit 1
++  if [[ ${OMA_SUBMIT:-} == shadow ]]; then
++    receipt_key=$({
++      printf '%s\n' "$SITE" "$owner"
++      cut -f2,3 "$1" | LC_ALL=C sort
++    } | git hash-object --stdin) || exit 1
++    if [[ -r $BATCH_DIR/site.shadow ]] &&
++       read -r saved_key submission < "$BATCH_DIR/site.shadow" &&
++       [[ $saved_key == "$receipt_key" && -n $submission ]]; then
++      echo "oma: reusing shadow receipt for submission $submission; resuming its pull request"
++      exit 10
++    fi
++  fi
+   key=${OMA_SSH_KEY:-$HOME/.ssh/id_ed25519}
+   if [ ! -r "$key" ] || ! command -v ssh-keygen > /dev/null 2>&1; then
+     echo "oma: OMA_SUBMIT: no SSH key at $key (set OMA_SSH_KEY to a key on your GitHub account); sending the pull request"; exit 1
+   fi
+-  owner=$(handle) || exit 1
+   rm -f "$BATCH_DIR/site.unresolved" "$BATCH_DIR/site.later"
+   d=$(mktemp -d "$STATE/site.XXXXXX") || exit 1
+   trap 'rm -rf "$d"' EXIT
+@@ -457,6 +469,7 @@ json.dump({"manifest": open(d + "/manifest", encoding="utf-8", newline="").read(
+     echo "oma: the site answered HTTP $code ($(head -c 160 "$d/out.json" 2>/dev/null | tr -d '\n')); sending the pull request"; exit 1
+   fi
+   python3 -I -c 'import json, sys, time
++from pathlib import Path
+ o = json.load(open(sys.argv[1]))
+ if o.get("ok") is not True: sys.exit(1)
+ with open(sys.argv[2], "a", encoding="utf-8") as f:
+@@ -474,11 +487,17 @@ open(sys.argv[3], "w").write(o["submission"])
+ # receipt). Anything else (no answer for it) goes by pull request.
+ sent = [l.split("\t")[0] for l in open(sys.argv[4], encoding="utf-8") if l.strip()]
+ rej = o.get("rejected", [])
++if (sys.argv[7] and o.get("mode") == "shadow" and not rej
++        and set(sent) == {r["path"] for r in o.get("receipts", [])}):
++    marker = Path(sys.argv[8])
++    tmp = marker.with_suffix(".tmp")
++    tmp.write_text("%s %s\n" % (sys.argv[7], o["submission"]), encoding="utf-8")
++    tmp.replace(marker)
+ done = {r["path"] for r in o.get("receipts", [])} | {r["path"] for r in rej if r.get("reason") in ("identical_to_an_earlier_receipt", "already_received")}
+ later = {r["path"]: r.get("receipt", "") for r in rej if r.get("reason") == "identical_to_a_queued_receipt" and r["path"] not in done}
+ open(sys.argv[5], "w", encoding="utf-8").write("".join(p + "\n" for p in sent if p not in done and p not in later))
+ open(sys.argv[6], "w", encoding="utf-8").write("".join("%s\t%s\n" % (p, later[p]) for p in sent if p in later))
+-sys.exit(0 if o.get("mode") == "live" else 10)' "$d/out.json" "$BATCH_DIR/site.tsv" "$BATCH_DIR/site.last" "$d/list" "$BATCH_DIR/site.unresolved" "$BATCH_DIR/site.later"
++sys.exit(0 if o.get("mode") == "live" else 10)' "$d/out.json" "$BATCH_DIR/site.tsv" "$BATCH_DIR/site.last" "$d/list" "$BATCH_DIR/site.unresolved" "$BATCH_DIR/site.later" "${receipt_key:-}" "$BATCH_DIR/site.shadow"
+ )
+ batch_send() (
+   batch_lock; trap 'rm -f "${idx:-}"; [ -z "${sending:-}" ] || rm -f "$sending.pushed" "$sending.order"; batch_unlock' EXIT
+@@ -675,7 +694,7 @@ open(sys.argv[4], "w", encoding="utf-8").write("".join("\t".join(r) + "\n" for r
+     die "could not record the batch sent as $url"
+   while IFS=$'\t' read -r at file blob problem lease; do rm -f "$BATCH_DIR/files/$blob"; done < "$sending"
+   release_sent "$sending"
+-  rm -f "$sending" "$BATCH_DIR/branch" "$BATCH_DIR/commit" "$BATCH_DIR/failed-at"
++  rm -f "$sending" "$BATCH_DIR/branch" "$BATCH_DIR/commit" "$BATCH_DIR/failed-at" "$BATCH_DIR/site.shadow"
+   echo "Batch of $n files sent: $url"
+   if [ -s "$BATCH_DIR/queue.tsv" ]; then echo "oma: $(grep -c . "$BATCH_DIR/queue.tsv") more files wait for the next batch (tools/oma.sh send)"; fi
+ )
+-- 
+2.50.1 (Apple Git-155)
+

@@ -19,3 +19,9 @@ The signed file was the archived `oeis-a026225.lean`, SHA-256 `9e2304356700c2aef
 The candidate still measured 4,968 characters against 6,242 on upstream main at `c7adc2f84afaee53cfb199098cc39a031c29505a`. A fresh commit changing only `proofs/oeis-a026225.lean` was pushed to [the submission fork](https://github.com/ilakkmanoharan/open-math-agents/tree/oma/oeis-a026225) as `c628c7a3b8a78f822a005716a8086ba3deeaaed8`.
 
 GitHub failed during PR creation. GraphQL returned an error, the REST retry returned HTTP 502, and the comparison page timed out. The PR lookup returned no matching PR, so the official checker has not started.
+
+## Verified shadow receipt
+
+Reported the signing-key lookup failure in [Left to Solve issue #185771](https://github.com/lefttosolve2/open-math-agents/issues/185771). The next signed retry succeeded. [Receipt #1102](https://lefttosolve.com/r/1102) records the exact archived proof under `ilakkmanoharan` at 7:27:44 p.m. CST on December 2, 2026. Its SHA-256 matches the local proof. The receipt was issued in shadow mode, where the upstream PR carries the proof to the official checker.
+
+GitHub returned HTTP 502 on the receipt-linked PR retry, and the exact-branch PR lookup still returned no match.

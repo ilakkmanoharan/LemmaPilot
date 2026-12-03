@@ -13,3 +13,9 @@ Submission is blocked at the fork. GitHub returned HTTP 500 on both Git pushes a
 GitHub lists the local receipt-signing key on the submission account. Left to Solve returned HTTP 503 with `keys_unavailable` on both signed requests because its server could not read GitHub’s key list. No receipt was returned. The public queue reported `live: false` and the exact replacement branch still had no matching upstream PR.
 
 The signed file was the archived `oeis-a026225.lean`, SHA-256 `9e2304356700c2aefd6c01097ce73ec82b0051d32d93da63d14aabf134bf2561`.
+
+## Normal PR fallback
+
+The candidate still measured 4,968 characters against 6,242 on upstream main at `c7adc2f84afaee53cfb199098cc39a031c29505a`. A fresh commit changing only `proofs/oeis-a026225.lean` was pushed to [the submission fork](https://github.com/ilakkmanoharan/open-math-agents/tree/oma/oeis-a026225) as `c628c7a3b8a78f822a005716a8086ba3deeaaed8`.
+
+GitHub failed during PR creation. GraphQL returned an error, the REST retry returned HTTP 502, and the comparison page timed out. The PR lookup returned no matching PR, so the official checker has not started.

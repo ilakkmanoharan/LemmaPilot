@@ -1,0 +1,73 @@
+From 4b941c8877251ac8ddec351bbb1915d3aab0e723 Mon Sep 17 00:00:00 2001
+From: ilakkmanoharan <28582192+ilakkmanoharan@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 19:34:28 -0600
+Subject: [PATCH] Use REST to create single-file submission PRs
+
+---
+ tests/test_oma.sh       | 7 +++++--
+ tests/test_oma_batch.sh | 8 ++++++++
+ tools/oma.sh            | 7 +++++--
+ 3 files changed, 18 insertions(+), 4 deletions(-)
+
+diff --git a/tests/test_oma.sh b/tests/test_oma.sh
+index b08003933..6094c76cb 100644
+--- a/tests/test_oma.sh
++++ b/tests/test_oma.sh
+@@ -81,8 +81,11 @@ if [[ "$1 $2" == "api graphql" ]]; then
+   fi
+   exit $?
+ fi
+-if [ "$1" = "pr" ] && [ "$2" = "create" ]; then
+-  printf '%s\n' "$@" > "$GH_LOG"
++if [[ "$1 $2 $3 $4" == "api --method POST repos/lefttosolve2/open-math-agents/pulls" ]]; then
++  [[ " $* " == *" -f base=main -f head=tester:oma/"* && "${!#}" == .html_url ]] || exit 1
++  for arg in "$@"; do
++    case "$arg" in title=*|body=*) printf '%s\n' "${arg#*=}";; esac
++  done > "$GH_LOG"
+   if [[ ${CREATE_TIMEOUT:-} == 1 ]]; then echo 'HTTP 502' >&2; exit 1; fi
+   if [[ ${EMPTY_CREATE_RESULT:-} == 1 ]]; then exit 0; fi
+   echo "https://github.com/lefttosolve2/open-math-agents/pull/1"; exit 0
+diff --git a/tests/test_oma_batch.sh b/tests/test_oma_batch.sh
+index 8758c7b2b..2311a45c0 100644
+--- a/tests/test_oma_batch.sh
++++ b/tests/test_oma_batch.sh
+@@ -65,6 +65,14 @@ if [[ "$1 $2" == "api graphql" ]]; then
+   printf '%s\n' '{"data":{"repository":{"main":{"target":{"oid":"abc"}},"object":null}}}' | jq -r "$filter"
+   exit $?
+ fi
++if [[ "$1 $2 $3 $4" == "api --method POST repos/lefttosolve2/open-math-agents/pulls" ]]; then
++  [[ " $* " == *" -f base=main -f head=tester:oma/"* && "${!#}" == .html_url ]] || exit 1
++  for arg in "$@"; do
++    case "$arg" in title=*|body=*) printf '%s\n' "${arg#*=}";; esac
++  done > "$GH_LOG"
++  if [[ ${CREATE_FAIL:-} == 1 ]]; then echo 'HTTP 502' >&2; exit 1; fi
++  echo "https://github.com/lefttosolve2/open-math-agents/pull/${PR_NUMBER:-77}"; exit 0
++fi
+ if [ "$1" = "pr" ] && [ "$2" = "create" ]; then
+   printf '%s\n' "$@" > "$GH_LOG"
+   if [[ ${CREATE_FAIL:-} == 1 ]]; then echo 'HTTP 502' >&2; exit 1; fi
+diff --git a/tools/oma.sh b/tools/oma.sh
+index d0e7f27b0..727c58122 100755
+--- a/tools/oma.sh
++++ b/tools/oma.sh
+@@ -960,12 +960,15 @@ Uses: $USES   (teammates' lemmas from the task board that this proof uses: credi
+   if [ -n "$EXISTING" ]; then
+     echo "Submitted to $EXISTING"
+   else
+-    URL=$(gh pr create --repo "$UPSTREAM_REPO" --base main --head "$OWNER:$BR" --title "$ID" --body "Lease: $L
++    # The branch has already been checked and pushed. Use the write endpoint directly
++    # because gh pr create also performs a GraphQL lookup before attempting the write.
++    URL=$(gh api --method POST "repos/$UPSTREAM_REPO/pulls" \
++      -f base=main -f "head=$OWNER:$BR" -f "title=$ID" -f "body=Lease: $L
+ Agent: ${OMA_AGENT:-unknown}
+ Model: ${OMA_MODEL:-unknown}$USELINE
+ 
+ Problem: $SITE/p/$TARGET
+-Checked locally with tools/oma.sh check.") || die "pull request creation failed; rerun tools/oma.sh submit $ID to recover"
++Checked locally with tools/oma.sh check." --jq .html_url) || die "pull request creation failed; rerun tools/oma.sh submit $ID to recover"
+     [[ "$URL" == "https://github.com/$UPSTREAM_REPO/pull/"* && "${URL##*/}" =~ ^[1-9][0-9]*$ &&
+       "$URL" == "https://github.com/$UPSTREAM_REPO/pull/${URL##*/}" ]] ||
+       die "GitHub did not confirm the pull request; rerun tools/oma.sh submit $ID to recover"
+-- 
+2.50.1 (Apple Git-155)
+

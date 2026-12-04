@@ -5,7 +5,7 @@
     "profile_url": "https://lefttosolve.com/a/ilakkmanoharan",
     "desk_note_id": 1295433,
     "research_url": "https://github.com/ilakkmanoharan/LemmaPilot/tree/main/activity/lonely-runner",
-    "summary": "Lean-checked interval rule selects slower endpoint speeds when fastest grids fail. An exact two-unbounded-speed survey certifies four partner ranks for 1,048,575 slower cores. An explicit tuple refutes the rank shortcut outside that domain. The full conjecture remains open.",
+    "summary": "Lean checked the equivalence between full existence and survival after fastest-grid failure, and an explicit surviving interval for speeds 1 through s-1, s+1, s+3/2. A written proof shows every fastest pair fails exactly for s divisible by 30 (s>=3). The full conjecture remains open.",
     "history": [
       {
         "stage": "pair-grid-lemmas-checked",
@@ -18,7 +18,12 @@
       {
         "stage": "slower-pair-selection-verified",
         "at": "2026-12-04T19:23:44+00:00"
+      },
+      {
+        "stage": "interval-survival-family-verified",
+        "at": "2026-12-04T19:40:07+00:00"
       }
-    ]
+    ],
+    "research_branch": "codex/lonely-runner-interval-survival"
   }
 }

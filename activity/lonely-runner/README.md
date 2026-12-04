@@ -9,6 +9,7 @@ Fix one observer and let \(m\) be the number of moving relative speeds. The targ
 | Five positive speeds \(2,6,8,10,11\) | Every pair joining 11 to a different speed fails. Pair \(8,10\) works at \(4/18\), with clearance \(2/9\). |
 | Six positive speeds \(1,4,5,6,7,11\) | Only \(6,7\) works, at \(4/13\) and \(9/13\) modulo one. Clearance is \(2/13\), above the target \(1/7\). The certificate also tests self-pairs. [Lean certificate](pair_obstruction.lean) |
 | Progression \(s,2s,\ldots,(m-1)s\) and one arbitrary positive real speed \(V\) | At least one pair containing \(V\) works for every \(m\ge2\). Every such pair works when \(V/s\) is irrational. [Construction](progression-core.md) |
+| One speed coprime to \(N\) removed from \(1,\ldots,N-1\), then a new fastest speed added | Some pair containing the new fastest speed works at threshold \(1/N\) for every \(N\ge3\). [Construction](missing-unit-core.md) |
 | Five speeds \(1,d,d+1,2d+1,3d-1\), \(d\ge3\) odd | Pairing the fastest with \(1\) always fails. Pairing it with \(d+1\) always works. [Exact grid maxima](five-speed-family.md) · [Lean proof of failure and success](five_speed_family.lean) |
 
 For general \(m\), the [conditional finite bound](fastest-finiteness.md) assumes the conjecture for \(m-1\) moving speeds. Under that assumption, only finitely many primitive integer tuples can fail on every pair containing the fastest speed. The proof gives an explicit bound and an extension to other designated speeds. A separate [rounding lemma](grid_rounding.lean) produces a numerator when a retained set has enough clearance to accommodate rounding to the desired grid.
@@ -34,6 +35,10 @@ All six configurations in the last column have a successful pair of slower speed
 
 To cover unbounded \(V\), intersect the closed good-time intervals for the slower speeds at threshold \(1/(m+1)\). Each case in the table has a positive-length intersection component. If the widest component has length \(w\), every grid with \(q\ge\lceil1/w\rceil\) meets it. For smaller \(q\), the program checks whether any component \([l,r]\) satisfies \(\lceil ql\rceil\le\lfloor qr\rfloor\). On \(q=V+u\), the fastest speed copies the clearance of the retained speed \(u\). Thus the finite scan finds every exceptional \(V\). It uses rational interval endpoints throughout.
 
+An independent computation for \(m=18,19,20,21\) finds rational times with strict clearance for each set of slower speeds. For each residue class of \(V\) modulo a witness denominator, it chooses a partner that keeps the rounding error within that clearance. Across all 1,351 slower sets, 4,340 remaining cases required direct numerator checks. The largest sufficient cutoffs on \(V\) for the four counts respectively were 198, 190, 220 and 231. [Independent verification](check_dense_cores.py)
+
+The Lean 4.33.1 kernel checked the individual lemmas on rounding, the unique successful pair, the odd-parameter five-speed family, and the consecutive-core construction for arbitrary rational \(V/s>0\). The four-speed classification uses a written argument and exact finite enumeration. [Consecutive-core Lean theorem](consecutive-core.lean)
+
 Run the following commands with Python 3.9 or later from this directory.
 
 ~~~sh
@@ -42,6 +47,7 @@ python3 grid_search.py --slower-limit 20 --min-count 2 --max-count 7
 python3 grid_search.py --slower-limit 20 --min-count 18 --max-count 21
 python3 check_prime_grids.py
 python3 check_composite_grids.py
+python3 check_dense_cores.py
 ~~~
 
 These are intermediate results for a fixed observer. The general real-speed theorem for every runner and every configuration remains open. [Left to Solve assignment](https://lefttosolve.com/p/LonelyRunnerConjecture.lonely_runner_conjecture)

@@ -1,5 +1,7 @@
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.LinearCombination
+import Mathlib.RingTheory.Coprime.Basic
 
 /-! For q>0, the clearance condition for w at time a/q is
 q ≤ (m+1)*|a*w-q*z| for every integer z. -/
@@ -103,5 +105,104 @@ theorem exists_pair (m V : ℤ) (hm : 2 ≤ m) (hV : m ≤ V) :
 
 #print axioms large_pair
 #print axioms exists_pair
+
+/-- Some denominator A+B*u has an integer multiple of 1/(A+B*u)
+in the window [1/(m+1), 1/m], even when A/B is below the core. -/
+private theorem interval_for_progression (m A B : ℤ) (hm : 2 ≤ m)
+    (hA : 0 < A) (hB : 0 < B) :
+    ∃ u l : ℤ, (1 ≤ u ∧ u < m) ∧ 0 ≤ l ∧
+      m*l ≤ A+B*u ∧ A+B*u ≤ (m+1)*l := by
+  let P := A+B*(m-1)
+  let l := P/m
+  let r := P%m
+  have hdiv : r+m*l=P := Int.emod_add_mul_ediv P m
+  have hr : 0 ≤ r := Int.emod_nonneg P (by omega)
+  have hrm : r < m := Int.emod_lt_of_pos P (by omega)
+  have hP : m ≤ P := by
+    dsimp [P]
+    nlinarith [mul_nonneg (show 0 ≤ B-1 by omega) (show 0 ≤ m-1 by omega)]
+  have hl : 1 ≤ l := by
+    by_contra! h
+    nlinarith [mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ m by omega) (show l ≤ 0 by omega)]
+  let k := r/B
+  have hk : 0 ≤ k := Int.ediv_nonneg hr hB.le
+  have hrem := Int.emod_nonneg r hB.ne'
+  have hrem' := Int.emod_lt_of_pos r hB
+  have hstep : r%B+B*k = r := Int.emod_add_mul_ediv r B
+  by_cases h : k ≤ m-2
+  · refine ⟨m-1-k,l,by omega,by omega,?_,?_⟩
+    · dsimp [P] at hdiv
+      linarith
+    · have hcap : r%B ≤ l := by
+        by_cases hBm : B ≤ m
+        · by_contra! hf
+          have hb := mul_nonneg (show 0 ≤ m by omega) (show 0 ≤ B-2-l by omega)
+          dsimp [P] at hdiv
+          linarith
+        · by_contra! hf
+          have hbk := mul_nonneg hB.le hk
+          have hb := mul_nonneg (show 0 ≤ m by omega) (show 0 ≤ m-2-l by omega)
+          have hbig := mul_nonneg (show 0 ≤ B-m by omega) (show 0 ≤ m-1 by omega)
+          dsimp [P] at hdiv
+          linarith
+      dsimp [P] at hdiv
+      linarith
+  · refine ⟨1,l,by omega,by omega,?_,?_⟩
+    · have hb := mul_nonneg hB.le (show 0 ≤ k-(m-2) by omega)
+      dsimp [P] at hdiv
+      linarith
+    · have hb := mul_nonneg (show 0 ≤ B-1 by omega) (show 0 ≤ m-2 by omega)
+      dsimp [P] at hdiv
+      linarith
+
+/-- A core B,2B,...,(m-1)B and one coprime positive speed A has a
+successful pair containing A. Consequently the placement of A among the
+core speeds is unrestricted. -/
+theorem scaled_core (m A B : ℤ) (hm : 2 ≤ m) (hA : 0 < A) (hB : 0 < B)
+    (hc : IsCoprime A B) :
+    ∃ u a : ℤ, (1 ≤ u ∧ u < m) ∧ 0 ≤ a ∧ ∀ v : ℤ,
+      ((∃ w : ℤ, (1 ≤ w ∧ w < m) ∧ v = B*w) ∨ v=A) → ∀ z : ℤ,
+      A+B*u ≤ (m+1)*|a*v-(A+B*u)*z| := by
+  obtain ⟨u,l,hu,hl,hlow,hhigh⟩ := interval_for_progression m A B hm hA hB
+  obtain ⟨x,y,hbez⟩ := hc
+  let q := A+B*u
+  have hq : 0 < q := by
+    dsimp [q]
+    nlinarith [mul_nonneg hB.le (show 0 ≤ u by omega)]
+  let c := l*(y-x*u)
+  have hcB : c*B = l-q*(l*x) := by
+    dsimp [c,q]
+    linear_combination l*hbez
+  let a := c%q
+  have ha : 0 ≤ a := Int.emod_nonneg c hq.ne'
+  have hmod : a+q*(c/q)=c := Int.emod_add_mul_ediv c q
+  let e := l*x + (c/q)*B
+  have he : a*B = l-q*e := by
+    dsimp [e]
+    linear_combination hcB + B*hmod
+  have hcore (w : ℤ) (hw : 1 ≤ w ∧ w < m) (z : ℤ) :
+      q ≤ (m+1)*|a*(B*w)-q*z| := by
+    rw [show a*(B*w)-q*z = l*w-q*(z+e*w) by linear_combination w*he]
+    apply clears_from_bounds (by omega) hq.le
+    · change q ≤ (m+1)*l at hhigh
+      have hb := mul_nonneg hl (show 0 ≤ w-1 by omega)
+      have h := mul_le_mul_of_nonneg_left (show l ≤ l*w by nlinarith)
+          (show 0 ≤ m+1 by omega)
+      linarith
+    · change m*l ≤ q at hlow
+      change q ≤ (m+1)*l at hhigh
+      have hb := mul_nonneg hl (show 0 ≤ m-1-w by omega)
+      have h := mul_le_mul_of_nonneg_left (show l ≤ q-l*w by nlinarith)
+          (show 0 ≤ m+1 by omega)
+      linarith
+  refine ⟨u,a,hu,ha,?_⟩
+  intro v hv z
+  rcases hv with ⟨w,hw,rfl⟩ | rfl
+  · exact hcore w hw z
+  · change q ≤ (m+1)*|a*v-q*z|
+    rw [show a*v-q*z = -(a*(B*u)-q*(a-z)) by dsimp [q]; ring, abs_neg]
+    exact hcore u hu (a-z)
+
+#print axioms scaled_core
 
 end LonelyRunner.ConsecutiveCore

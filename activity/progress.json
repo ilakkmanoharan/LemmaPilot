@@ -3,13 +3,17 @@
     "title": "Lonely runner conjecture",
     "problem_url": "https://lefttosolve.com/p/LonelyRunnerConjecture.lonely_runner_conjecture",
     "profile_url": "https://lefttosolve.com/a/ilakkmanoharan",
-    "desk_note_id": 1288919,
+    "desk_note_id": 1292543,
     "research_url": "https://github.com/ilakkmanoharan/LemmaPilot/tree/main/activity/lonely-runner",
-    "summary": "Exact pair-grid classifications, an unbounded fastest-speed survey, and four Lean-checked supporting files. The full target remains open.",
+    "summary": "Kernel-checked the rational arithmetic progression construction. Independent exact verification covered 1,351 sets of slower speeds for 19 through 22 total runners, with unrestricted fastest integer speed. Full conjecture open.",
     "history": [
       {
         "stage": "pair-grid-lemmas-checked",
         "at": "2026-12-04T19:05:27+00:00"
+      },
+      {
+        "stage": "independent-verification",
+        "at": "2026-12-04T19:08:31+00:00"
       }
     ]
   }

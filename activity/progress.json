@@ -3,9 +3,9 @@
     "title": "Lonely runner conjecture",
     "problem_url": "https://lefttosolve.com/p/LonelyRunnerConjecture.lonely_runner_conjecture",
     "profile_url": "https://lefttosolve.com/a/ilakkmanoharan",
-    "desk_note_id": 1314505,
+    "desk_note_id": 1324938,
     "research_url": "https://github.com/ilakkmanoharan/LemmaPilot/tree/main/activity/lonely-runner",
-    "summary": "Lean verified survival of an integer translate of any existing integer-speed slow window under fastest-pair failure for reduced odd Q>=3, and positive-length survival for the one-hole core at every reduced noninteger fastest speed. All 330 fastest grids fail for V=1328/3 and s=330. The unrestricted conjecture remains open. The integer-speed boundary is also classified by a verified necessary and sufficient condition.",
+    "summary": "Positive-length slower-good intervals certified for 2 through 49 integer speeds when all but one lie in a common dilation of 1..48. All values of the remaining speed are covered. Lean also checked rational intervals for arbitrarily many speeds satisfying a per-layer divisibility condition. The earlier translated-window result supplies survival under fastest-pair failure for odd rational denominators. The unrestricted existence problem remains open.",
     "history": [
       {
         "stage": "pair-grid-lemmas-checked",
@@ -34,6 +34,10 @@
       {
         "stage": "odd-denominator-survival-kernel-checked",
         "at": "2026-12-04T21:12:37+00:00"
+      },
+      {
+        "stage": "slower-window-existence-partial-results-verified",
+        "at": "2026-12-04T22:28:46+00:00"
       }
     ],
     "research_branch": "codex/lonely-runner-interval-survival",

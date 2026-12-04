@@ -8,6 +8,8 @@ More generally, fix any even denominator \(Q\). If every prime below \(4Q\) divi
 
 For any positive integer slower speeds, start with a nonempty slower-good window. An integer shift preserves every slower phase. For a reduced added speed \(P/Q\), some shift puts a chosen point of that window at fastest clearance at least \((Q-1)/(2Q)\). When this reaches the target and all fastest pairs fail, the **entire translated window** survives. At the usual threshold this includes every odd \(Q\ge3\) for at least three runners. In the one-hole family there is an explicit slower window, yielding unconditional positive-length survival for all noninteger rational fastest speeds. [Translation proof](integer_translates.lean) · [Construction and odd-denominator examples](rational-grid-rule.md)
 
+The starting window exists for any number of positive integer speeds with distinct exponents of 2, and for any set of at least two speeds with all but one in a common dilation of the integers 1 through 48. The second statement combines a finite search with a large-speed estimate. [Slower-window existence proofs](slower-window-existence.md)
+
 ## What a universal survival proof would settle
 
 For each configuration the following statements are equivalent.

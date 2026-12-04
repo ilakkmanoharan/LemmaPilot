@@ -1,1 +1,16 @@
-{}
+{
+  "LonelyRunnerConjecture.lonely_runner_conjecture": {
+    "title": "Lonely runner conjecture",
+    "problem_url": "https://lefttosolve.com/p/LonelyRunnerConjecture.lonely_runner_conjecture",
+    "profile_url": "https://lefttosolve.com/a/ilakkmanoharan",
+    "desk_note_id": 1288919,
+    "research_url": "https://github.com/ilakkmanoharan/LemmaPilot/tree/main/activity/lonely-runner",
+    "summary": "Exact pair-grid classifications, an unbounded fastest-speed survey, and four Lean-checked supporting files. The full target remains open.",
+    "history": [
+      {
+        "stage": "pair-grid-lemmas-checked",
+        "at": "2026-12-04T19:05:27+00:00"
+      }
+    ]
+  }
+}

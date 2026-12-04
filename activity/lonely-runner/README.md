@@ -1,0 +1,47 @@
+# Which pairs give a lonely time?
+
+Fix one observer and let \(m\) be the number of moving relative speeds. The target distance is \(1/(m+1)\). A pair of distinct positive absolute speeds \(u,v\) supplies the times \(a/(u+v)\) for nonnegative integers \(a\). The two speeds have the same distance to the observer at each such time. For integer inputs, Kravitz's Proposition 2.1 shows that testing all distinct pairs suffices to find the maximum when there are at least two distinct speeds. [Published pair-sum formula](https://escholarship.org/uc/item/3wx931fh)
+
+| Speed configuration at the observer | Pair selection result |
+| --- | --- |
+| Three distinct positive integer speeds | The two fastest work except for rescalings of \((1,2,3)\), where the slowest and fastest work. [Proof](three-speeds.md) |
+| Four distinct positive real speeds | At least one pair containing the fastest speed works. The two fastest work except on eight tuples up to common rescaling. [Exceptions, witnesses and proof](four-speed-pair-selection.md) |
+| Five positive speeds \(2,6,8,10,11\) | Every pair joining 11 to a different speed fails. Pair \(8,10\) works at \(4/18\), with clearance \(2/9\). |
+| Six positive speeds \(1,4,5,6,7,11\) | Only \(6,7\) works, at \(4/13\) and \(9/13\) modulo one. Clearance is \(2/13\), above the target \(1/7\). The certificate also tests self-pairs. [Lean certificate](pair_obstruction.lean) |
+| Progression \(s,2s,\ldots,(m-1)s\) and one arbitrary positive real speed \(V\) | At least one pair containing \(V\) works for every \(m\ge2\). Every such pair works when \(V/s\) is irrational. [Construction](progression-core.md) |
+| Five speeds \(1,d,d+1,2d+1,3d-1\), \(d\ge3\) odd | Pairing the fastest with \(1\) always fails. Pairing it with \(d+1\) always works. [Exact grid maxima](five-speed-family.md) · [Lean proof of failure and success](five_speed_family.lean) |
+
+For general \(m\), the [conditional finite bound](fastest-finiteness.md) assumes the conjecture for \(m-1\) moving speeds. Under that assumption, only finitely many primitive integer tuples can fail on every pair containing the fastest speed. The proof gives an explicit bound and an extension to other designated speeds. A separate [rounding lemma](grid_rounding.lean) produces a numerator when a retained set has enough clearance to accommodate rounding to the desired grid.
+
+## An exact survey with an unbounded fastest speed
+
+The slower speeds range over all \((m-1)\)-element subsets of \(\{1,\ldots,20\}\). The largest integer speed \(V\) ranges over **all** integers greater than the second largest. Counts refer to primitive tuples, meaning that all \(m\) speeds together have greatest common divisor one.
+
+| Moving speeds \(m\) | Slower sets | Tuples where at least one fastest pair fails | Tuples where every fastest pair fails |
+| ---: | ---: | ---: | ---: |
+| 2 | 20 | 0 | 0 |
+| 3 | 190 | 3 | 0 |
+| 4 | 1,140 | 60 | 0 |
+| 5 | 4,845 | 2,343 | 1 |
+| 6 | 15,504 | 13,665 | 2 |
+| 7 | 38,760 | 77,640 | 3 |
+| 18 | 1,140 | 62,907 | 0 |
+| 19 | 190 | 16,123 | 0 |
+| 20 | 20 | 2,955 | 0 |
+| 21 | 1 | 397 | 0 |
+
+All six configurations in the last column have a successful pair of slower speeds. The five-speed tuple is \((2,6,8,10,11)\). The six-speed tuples are \((1,4,5,6,7,11)\) and \((2,6,8,10,14,15)\). The seven-speed tuples have slower speeds \(1,3,4,5,7,11\) and fastest speed 16, 18 or 22.
+
+To cover unbounded \(V\), intersect the closed good-time intervals for the slower speeds at threshold \(1/(m+1)\). Each case in the table has a positive-length intersection component. If the widest component has length \(w\), every grid with \(q\ge\lceil1/w\rceil\) meets it. For smaller \(q\), the program checks whether any component \([l,r]\) satisfies \(\lceil ql\rceil\le\lfloor qr\rfloor\). On \(q=V+u\), the fastest speed copies the clearance of the retained speed \(u\). Thus the finite scan finds every exceptional \(V\). It uses rational interval endpoints throughout.
+
+Run the following commands with Python 3.9 or later from this directory.
+
+~~~sh
+python3 grid_search.py --speeds 1 4 5 6 7 11
+python3 grid_search.py --slower-limit 20 --min-count 2 --max-count 7
+python3 grid_search.py --slower-limit 20 --min-count 18 --max-count 21
+python3 check_prime_grids.py
+python3 check_composite_grids.py
+~~~
+
+These are intermediate results for a fixed observer. The general real-speed theorem for every runner and every configuration remains open. [Left to Solve assignment](https://lefttosolve.com/p/LonelyRunnerConjecture.lonely_runner_conjecture)

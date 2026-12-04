@@ -4,7 +4,7 @@ Fix one observer and let \(m\) be the number of moving relative speeds. The targ
 
 ## When every pair containing the fastest speed fails
 
-Universal interval survival is equivalent to the full witness problem. For the family \(1,\ldots,s-1,s+1,s+3/2\) with \(s\ge3\), every fastest pair fails exactly when \(30\mid s\). The slower pair \(1,s-1\) then supplies \(1/s\), and an entire interval around that time clears every speed. The interval is kernel-checked. [Equivalence and survival criteria](interval-survival.md) · [Exact family classification](half-integer-family.md) · [Single-hole core with arbitrary faster integer speed](missing-nonunit-core.md)
+Universal interval survival is equivalent to the full witness problem. For the family \(1,\ldots,s-1,s+1,s+3/2\) with \(s\ge3\), every fastest pair fails exactly when \(30\mid s\). The slower pair \(1,s-1\) then supplies \(1/s\), and an entire interval around that time clears every speed. Lean checked both the classification and the interval. [Equivalence and survival criteria](interval-survival.md) · [Exact family classification](half-integer-family.md) · [Single-hole core with arbitrary faster integer speed](missing-nonunit-core.md)
 
 For primitive integer speeds with all but the two largest at most 20, pair the second-fastest with the **first, second, fourth or sixth smallest** among the remaining speeds. Skip ranks beyond the end of the list. At least one of those pairs works. This computer-assisted result covers arbitrary values of the two largest speeds. Four disjoint examples show why three fixed ascending ranks cannot suffice across this range. [Proof, examples and exhaustive verifier](two-fastest-survey.md)
 

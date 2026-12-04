@@ -2,7 +2,7 @@
 
 Fix an observer, a fastest relative speed \(V\), and a nonempty finite set \(B\) of slower positive relative speeds. Write \(N=|B|+2\) for the total number of runners, \(\delta=1/N\), and \(\|x\|\) for distance to the nearest integer. A slow-good window is a connected component of the times at which every member of \(B\) clears \(\delta\). A singleton counts. A window survives if every time in it also clears \(V\).
 
-For an explicit infinite family where all fastest pairs fail, take \(s=30,60,90,\ldots\), slower speeds \(1,\ldots,s-1,s+1\), and fastest speed \(s+3/2\). A positive-length interval around \(1/s\) survives for every \(s\) in this family. The proof classifies fastest-pair failure even when \(s\) varies over all integers at least 3. [Surviving family](half-integer-family.md)
+For an explicit infinite family where all fastest pairs fail, take \(s=30,60,90,\ldots\), slower speeds \(1,\ldots,s-1,s+1\), and fastest speed \(s+3/2\). A positive-length interval around \(1/s\) survives for every \(s\) in this family. Lean verified the exact fastest-pair classification as \(s\) ranges over every integer at least 3. [Surviving family](half-integer-family.md) · [Lean classification](half_integer_grids.lean)
 
 ## What a universal survival proof would settle
 
@@ -20,6 +20,16 @@ Quantifying this equivalence over all speed sets leaves the full existence probl
 **Separation of two times.** Let \(t_1,t_2\) both clear the slower speeds. If \(\|V(t_1-t_2)\|\ge2\delta\), one of these exact times clears the full tuple. Indeed, if both fastest phases were within strict distance \(\delta\) of integers, their difference would be within strict distance \(2\delta\) of an integer. Under fastest-grid failure the entire slow window containing the successful time survives. [Lean proof](pair_separation.lean)
 
 For \(1,4,5,6,7,11\), take \(t_1=15/49\) and \(t_2=5/14\). All five slower speeds clear \(1/7\) at both endpoints, and \(\|11(t_1-t_2)\|=43/98>2/7\). The first time works for the full set. An exact replay using endpoints certifies all 22 primitive fastest-grid failures in the [two-unbounded-speeds survey](two-fastest-survey.md). The previous single-window width test certifies five. Pipe the verbose output of the C++ survey with arguments \(\,20\ 3\ 22\ \texttt{show_failures}\,\) into the Python replayer to reproduce the counts. [Endpoint replayer](check_endpoint_separation.py)
+
+Choosing a time that maximizes the slower runners’ clearance can discard every witness. For the same speeds \(1,4,5,6,7,11\), the slower clearance reaches \(2/11\) exactly at \(4/11,5/11,6/11,7/11\) modulo one. The fastest runner is at the observer at all four times. To see that the list is exhaustive, intersect the five slower runners’ lap bands at threshold \(1/7\). In the first half-period the resulting intervals and their unique maxima are
+
+| Slower interval | Upper bound on the slower clearance in the interval | Time of equality at the peak | Peak clearance |
+| --- | --- | --- | --- |
+| \([15/49,13/42]\) | \(\min(7t-2,2-6t)\) | \(4/13\) | \(2/13\) |
+| \([5/14,13/35]\) | \(\min(6t-2,2-5t)\) | \(4/11\) | \(2/11\) |
+| \([22/49,13/28]\) | \(\min(7t-3,2-4t)\) | \(5/11\) | \(2/11\) |
+
+Each upper bound comes from the two speeds attaining the interval endpoints. Direct substitution shows equality at the crossing, and reflection gives the other half-period. Only the first interval and its reflection survive. The unique successful pair is \((6,7)\), with times \(4/13\) and \(9/13\) modulo one. [Exact band intersections](grid_search.py) · [Lean pair classification](pair_obstruction.lean)
 
 **Divisibility of endpoint speeds.** Suppose a positive-length slow-good window has endpoints \(L,R\), and the slower speeds attaining the two endpoints both divide \(V\) as integer speed ratios. Then \(NVL\) and \(NVR\) are distinct integers. Between them, including the endpoints, is an integer \(j\) not divisible by \(N\). At \(t=j/(NV)\), all slower speeds clear because \(t\) lies in the window, and \(\|Vt\|=\|j/N\|\ge1/N\). Positive length cannot be dropped from this argument. The same file contains a simultaneous criterion for multiple added speeds using their pairwise least common multiples. [Lean proof](endpoint_divisibility.lean)
 

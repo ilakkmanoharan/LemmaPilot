@@ -10,7 +10,7 @@ and the fastest speed \(V=s+3/2\). There are \(N=s+2\) runners including the obs
 \[
  \left[\frac{s+3}{(s+1)(s+2)},\ \frac{s+1}{(s-1)(s+2)}\right]
 \]
-survives. It has positive length. The endpoints are set by \(s+1\) entering its allowed band and \(s-1\) leaving its band. The Lean kernel checked the window, strict inclusion of \(1/s\), and the slower pair witness. The fastest-pair classification below is a written proof. [Lean interval proof](rational_star_survival.lean)
+survives. It has positive length. The endpoints are set by \(s+1\) entering its allowed band and \(s-1\) leaving its band. Lean checked both directions of the fastest-pair classification for every integer \(s\ge3\). It also checked that the closed interval clears every speed and contains the slower-pair time strictly between its endpoints. [Lean classification](half_integer_grids.lean) · [Lean interval proof](rational_star_survival.lean)
 
 At \(1/s\) all smaller integer speeds have nonzero residues modulo \(s\), including \(s+1\). Speed 1 attains the minimum \(1/s\). The fastest speed has distance \(3/(2s)\) since \(s\ge3\). This proves the strict time witness directly.
 

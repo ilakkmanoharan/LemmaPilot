@@ -3,9 +3,9 @@
     "title": "Lonely runner conjecture",
     "problem_url": "https://lefttosolve.com/p/LonelyRunnerConjecture.lonely_runner_conjecture",
     "profile_url": "https://lefttosolve.com/a/ilakkmanoharan",
-    "desk_note_id": 1295433,
+    "desk_note_id": 1324938,
     "research_url": "https://github.com/ilakkmanoharan/LemmaPilot/tree/main/activity/lonely-runner",
-    "summary": "Lean-checked interval rule selects slower endpoint speeds when fastest grids fail. An exact two-unbounded-speed survey certifies four partner ranks for 1,048,575 slower cores. An explicit tuple refutes the rank shortcut outside that domain. The full conjecture remains open.",
+    "summary": "Positive-length slower-good intervals certified for 2 through 49 integer speeds when all but one lie in a common dilation of 1..48. All values of the remaining speed are covered. Lean also checked rational intervals for arbitrarily many speeds satisfying a per-layer divisibility condition. The earlier translated-window result supplies survival under fastest-pair failure for odd rational denominators. The unrestricted existence problem remains open.",
     "history": [
       {
         "stage": "pair-grid-lemmas-checked",
@@ -18,7 +18,29 @@
       {
         "stage": "slower-pair-selection-verified",
         "at": "2026-12-04T19:23:44+00:00"
+      },
+      {
+        "stage": "interval-survival-family-verified",
+        "at": "2026-12-04T19:40:07+00:00"
+      },
+      {
+        "stage": "fastest-grid-classification-kernel-checked",
+        "at": "2026-12-04T19:48:17+00:00"
+      },
+      {
+        "stage": "rational-partner-rule-kernel-checked",
+        "at": "2026-12-04T20:47:17+00:00"
+      },
+      {
+        "stage": "odd-denominator-survival-kernel-checked",
+        "at": "2026-12-04T21:12:37+00:00"
+      },
+      {
+        "stage": "slower-window-existence-partial-results-verified",
+        "at": "2026-12-04T22:28:46+00:00"
       }
-    ]
+    ],
+    "research_branch": "codex/lonely-runner-interval-survival",
+    "research_pr_url": "https://github.com/ilakkmanoharan/LemmaPilot/pull/1"
   }
 }

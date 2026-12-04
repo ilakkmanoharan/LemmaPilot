@@ -239,4 +239,51 @@ theorem window_of_retained {ι : Type*} [Fintype ι] [Nontrivial ι]
 
 #print axioms window_of_retained
 
+/-- The closed portion of a nonnegative lap at clearance δ. -/
+def lapBand (k : ℕ) (δ : ℝ) : Set ℝ := Set.Icc ((k : ℝ)+δ) (k+1-δ)
+
+def fullWitness {ι : Type*} (v : ι → ℝ) (V δ : ℝ) : Prop :=
+  ∃ (t : ℝ) (n : ι → ℕ) (k : ℕ), 0 ≤ t ∧
+    (∀ i, t*v i ∈ lapBand (n i) δ) ∧ t*V ∈ lapBand k δ
+
+def fastestGridWitness {ι : Type*} (v : ι → ℝ) (V δ : ℝ) : Prop :=
+  ∃ (i : ι) (a : ℤ) (n : ι → ℕ) (k : ℕ), let t := (a : ℝ)/(V+v i)
+    0 ≤ t ∧ (∀ j, t*v j ∈ lapBand (n j) δ) ∧ t*V ∈ lapBand k δ
+
+def survivingWindow {ι : Type*} (v : ι → ℝ) (V δ : ℝ) : Prop :=
+  ∃ (n : ι → ℕ) (k : ℕ),
+    (∃ t : ℝ, 0 ≤ t ∧ ∀ i, t*v i ∈ lapBand (n i) δ) ∧
+    ∀ t : ℝ, 0 ≤ t → (∀ i, t*v i ∈ lapBand (n i) δ) → t*V ∈ lapBand k δ
+
+/-- Pointwise equivalence. A general proof of the right side would prove
+existence of a full witness. A single-point window is allowed, and an
+empty window cannot satisfy the nonemptiness clause. -/
+theorem fullWitness_iff_survival_after_failure {ι : Type*} [Fintype ι] [Nonempty ι]
+    (v : ι → ℝ) (V δ : ℝ) (hv : ∀ i, 0 < v i) (hV : 0 < V) (hδ : 0 ≤ δ) :
+    fullWitness v V δ ↔ (¬ fastestGridWitness v V δ → survivingWindow v V δ) := by
+  classical
+  constructor
+  · rintro ⟨t,n,k,ht,hs,hf⟩ hfail
+    refine ⟨n,k,⟨t,ht,hs⟩,?_⟩
+    intro p _ hp
+    have h := representative_or_pair v (fun i => (n i : ℤ)) V δ p k hV hv
+      (by simpa [lapBand] using hp)
+      ⟨t, by simpa [lapBand] using hs, by simpa [lapBand] using hf⟩
+    rcases h with h | ⟨i,a,hslow,hfast⟩
+    · simpa [lapBand] using h
+    · let u := (a : ℝ)/(V+v i)
+      have slow : ∀ j, u*v j ∈ lapBand (n j) δ := by simpa [lapBand,u] using hslow
+      have fast : u*V ∈ lapBand k δ := by simpa [lapBand,u] using hfast
+      have hprod : 0 ≤ u*V := (add_nonneg (Nat.cast_nonneg k) hδ).trans fast.1
+      have hu := nonneg_of_mul_nonneg_left hprod hV
+      exact (hfail ⟨i,a,n,k,hu,slow,fast⟩).elim
+  · intro h
+    by_cases hg : fastestGridWitness v V δ
+    · obtain ⟨i,a,n,k,ht,hs,hf⟩ := hg
+      exact ⟨(a : ℝ)/(V+v i),n,k,ht,hs,hf⟩
+    · obtain ⟨n,k,⟨t,ht,hs⟩,hwin⟩ := h hg
+      exact ⟨t,n,k,ht,hs,hwin t ht hs⟩
+
+#print axioms fullWitness_iff_survival_after_failure
+
 end LonelyRunner.Window

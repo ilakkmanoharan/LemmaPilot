@@ -2,6 +2,14 @@
 
 Fix one observer and let \(m\) be the number of moving relative speeds. The target distance is \(1/(m+1)\). A pair of distinct positive absolute speeds \(u,v\) supplies the times \(a/(u+v)\) for nonnegative integers \(a\). The two speeds have the same distance to the observer at each such time. For integer inputs, Kravitz's Proposition 2.1 shows that testing all distinct pairs suffices to find the maximum when there are at least two distinct speeds. [Published pair-sum formula](https://escholarship.org/uc/item/3wx931fh)
 
+## When every pair containing the fastest speed fails
+
+For primitive integer speeds with all but the two largest at most 20, pair the second-fastest with the **first, second, fourth or sixth smallest** among the remaining speeds. Skip ranks beyond the end of the list. At least one of those pairs works. This computer-assisted result covers arbitrary values of the two largest speeds. Four disjoint examples show why three fixed ascending ranks cannot suffice across this range. [Proof, examples and exhaustive verifier](two-fastest-survey.md)
+
+For arbitrary positive speeds there is a geometric rule. Find the closed intervals of time on which the slower speeds all clear the target. Under the fastest-pair failure hypothesis, testing the fastest speed at the left endpoint decides whether the whole interval survives. In a surviving interval, pick the two slower speeds that determine its endpoints. The rule finds a pair whenever a lonely time exists. [Endpoint formula, proof and width criterion](fallback-windows.md) · [Lean lemmas](window_fallback.lean)
+
+For rational inputs the [pair selector](pick_pair.py) tests the four preferred partners using short denominators, then uses other arithmetic certificates or the interval rule as needed. It returns the pair, time and exact clearance. For example, running it with arguments \(\,1\ \ 4\ \ 5\ \ 6\ \ 7\ \ 11\,\) returns \(6,7\) at \(4/13\), with clearance \(2/13\).
+
 | Speed configuration at the observer | Pair selection result |
 | --- | --- |
 | Three distinct positive integer speeds | The two fastest work except for rescalings of \((1,2,3)\), where the slowest and fastest work. [Proof](three-speeds.md) |

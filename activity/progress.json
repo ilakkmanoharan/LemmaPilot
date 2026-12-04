@@ -3,9 +3,9 @@
     "title": "Lonely runner conjecture",
     "problem_url": "https://lefttosolve.com/p/LonelyRunnerConjecture.lonely_runner_conjecture",
     "profile_url": "https://lefttosolve.com/a/ilakkmanoharan",
-    "desk_note_id": 1292543,
+    "desk_note_id": 1295433,
     "research_url": "https://github.com/ilakkmanoharan/LemmaPilot/tree/main/activity/lonely-runner",
-    "summary": "Kernel-checked the rational arithmetic progression construction. Independent exact verification covered 1,351 sets of slower speeds for 19 through 22 total runners, with unrestricted fastest integer speed. Full conjecture open.",
+    "summary": "Lean-checked interval rule selects slower endpoint speeds when fastest grids fail. An exact two-unbounded-speed survey certifies four partner ranks for 1,048,575 slower cores. An explicit tuple refutes the rank shortcut outside that domain. The full conjecture remains open.",
     "history": [
       {
         "stage": "pair-grid-lemmas-checked",
@@ -14,6 +14,10 @@
       {
         "stage": "independent-verification",
         "at": "2026-12-04T19:08:31+00:00"
+      },
+      {
+        "stage": "slower-pair-selection-verified",
+        "at": "2026-12-04T19:23:44+00:00"
       }
     ]
   }

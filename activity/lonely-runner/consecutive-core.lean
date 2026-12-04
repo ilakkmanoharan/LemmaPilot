@@ -1,4 +1,7 @@
 import Mathlib.Tactic.Linarith
+import Mathlib.Topology.Algebra.Order.Archimedean
+import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.LinearCombination
 import Mathlib.RingTheory.Coprime.Basic
@@ -204,5 +207,77 @@ theorem scaled_core (m A B : ℤ) (hm : 2 ≤ m) (hA : 0 < A) (hB : 0 < B)
     exact hcore u hu (a-z)
 
 #print axioms scaled_core
+
+/-- If the exceptional relative speed is irrational, every pair with that
+speed gives a grid time of strict clearance. -/
+theorem irrational_core (m u : ℤ) (hm : 2 ≤ m) (hu : 1 ≤ u ∧ u < m)
+    (V : ℝ) (hV : 0 < V) (hirr : ∀ n k : ℤ, n ≠ 0 → (n:ℝ)*V ≠ k) :
+    ∃ a : ℤ, 0 ≤ a ∧ ∀ v : ℝ,
+      ((∃ w : ℤ, (1 ≤ w ∧ w < m) ∧ v=w) ∨ v=V) → ∀ z : ℤ,
+      1 / ((m : ℝ)+1) < |((a : ℝ)/(V+u))*v-z| := by
+  let q : ℝ := V+u
+  have hq : 0 < q := by
+    dsimp [q]
+    have : (0 : ℝ) < u := by exact_mod_cast (show 0 < u by omega)
+    linarith
+  have hd : Dense (AddSubgroup.closure ({q⁻¹,1} : Set ℝ) : Set ℝ) := by
+    rcases (AddSubgroup.closure ({q⁻¹,1} : Set ℝ)).dense_or_cyclic with hd | ⟨g,hg⟩
+    · exact hd
+    · have hsub : ({q⁻¹,1} : Set ℝ) ⊆ Set.range (fun n : ℤ => n • g) := by
+        rw [← AddSubgroup.coe_zmultiples, AddSubgroup.zmultiples_eq_closure, ← hg]
+        exact AddSubgroup.subset_closure
+      obtain ⟨⟨n,hn⟩,⟨k,hk⟩⟩ := Set.pair_subset_iff.mp hsub
+      simp only [zsmul_eq_mul] at hn hk
+      have hn0 : n ≠ 0 := by
+        rintro rfl
+        simp_all
+      exfalso
+      apply hirr n (k-n*u) hn0
+      push_cast
+      have h1 : (n:ℝ)*g*q = 1 := by rw [hn, inv_mul_cancel₀ hq.ne']
+      have h2 : (k:ℝ) = (n:ℝ)*q := by
+        linear_combination (n*q)*hk - k*h1
+      dsimp [q] at h2
+      linarith
+  have hmp : (0 : ℝ) < m := by exact_mod_cast (show 0 < m by omega)
+  have hI : (1 : ℝ)/((m : ℝ)+1) < 1/m := by gcongr; linarith
+  obtain ⟨t, ht, hlo, hhi⟩ := hd.exists_between hI
+  obtain ⟨c,b,hb⟩ := AddSubgroup.mem_closure_pair.mp ht
+  have hrep : (c : ℝ)/q = t-b := by
+    simp only [zsmul_eq_mul, mul_one] at hb
+    simpa [div_eq_mul_inv] using (eq_sub_of_add_eq hb)
+  have hcore (w : ℤ) (hw : 1 ≤ w ∧ w < m) (z : ℤ) :
+      1/((m:ℝ)+1) < |((c:ℝ)/q)*w-z| := by
+    have hw' : (1:ℝ) ≤ w := by exact_mod_cast hw.1
+    have hwm : (w:ℝ) ≤ (m:ℝ)-1 := by exact_mod_cast (show w ≤ m-1 by omega)
+    have htpos : 0 ≤ t := le_trans (by positivity) hlo.le
+    have htw : t ≤ t*(w:ℝ) := by nlinarith [mul_nonneg htpos (sub_nonneg.mpr hw')]
+    have htu : t * (w:ℝ) ≤ t*((m:ℝ)-1) := mul_le_mul_of_nonneg_left hwm htpos
+    have hbound : t*(m:ℝ) < 1 := (lt_div_iff₀ hmp).mp hhi
+    rw [hrep, show (t-(b:ℝ))*w-z = t*w-((b*w+z:ℤ):ℝ) by push_cast; ring]
+    by_cases hn : b*w+z ≤ 0
+    · have hn' : ((b*w+z:ℤ):ℝ) ≤ 0 := by exact_mod_cast hn
+      linarith [le_abs_self (t*w-((b*w+z:ℤ):ℝ))]
+    · have hn' : (1:ℝ) ≤ ((b*w+z:ℤ):ℝ) := by exact_mod_cast (show 1 ≤ b*w+z by omega)
+      linarith [neg_le_abs (t*w-((b*w+z:ℤ):ℝ))]
+  have hall (v : ℝ) (hv : (∃ w : ℤ, (1 ≤ w ∧ w < m) ∧ v=w) ∨ v=V) (z : ℤ) :
+      1/((m:ℝ)+1) < |((c:ℝ)/q)*v-z| := by
+    rcases hv with ⟨w,hw,rfl⟩ | h
+    · exact hcore w hw z
+    · subst v
+      rw [show ((c:ℝ)/q)*V-z = -(((c:ℝ)/q)*u-((c-z:ℤ):ℝ)) by
+        have hs : ((c:ℝ)/q)*(V+u) = c := div_mul_cancel₀ _ hq.ne'
+        push_cast
+        linarith [mul_add ((c:ℝ)/q) V (u:ℝ)], abs_neg]
+      exact hcore u hu (c-z)
+  by_cases hc : 0 ≤ c
+  · exact ⟨c,hc,hall⟩
+  · refine ⟨-c,by omega,?_⟩
+    intro v hv z
+    change 1/((m:ℝ)+1) < |((-c:ℤ):ℝ)/q*v-z|
+    rw [show ((-c:ℤ):ℝ)/q*v-z = -((c:ℝ)/q*v-((-z:ℤ):ℝ)) by push_cast; ring, abs_neg]
+    exact hall v hv (-z)
+
+#print axioms irrational_core
 
 end LonelyRunner.ConsecutiveCore

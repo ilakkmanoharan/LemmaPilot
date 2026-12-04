@@ -4,6 +4,8 @@ Fix an observer, a fastest relative speed \(V\), and a nonempty finite set \(B\)
 
 For an explicit infinite family where all fastest pairs fail, take \(s=30,60,90,\ldots\), slower speeds \(1,\ldots,s-1,s+1\), and fastest speed \(s+3/2\). A positive-length interval around \(1/s\) survives for every \(s\) in this family. Lean verified the exact fastest-pair classification as \(s\) ranges over every integer at least 3. [Surviving family](half-integer-family.md) · [Lean classification](half_integer_grids.lean)
 
+More generally, fix any even denominator \(Q\). If every prime below \(4Q\) divides \(s\), every reduced fastest speed \(P/Q\) strictly between \(s+1\) and \(s+2\) makes all fastest grids fail. The same explicit interval survives throughout the band. At \(Q=4\) one can take \(s=30030\), giving 30,030 failing fastest-pair grids. [General family and fixed-partner test](rational-grid-rule.md)
+
 ## What a universal survival proof would settle
 
 For each configuration the following statements are equivalent.
@@ -15,7 +17,7 @@ For \(1\Rightarrow2\), take a full witness and fix the lap of each runner at tha
 
 Quantifying this equivalence over all speed sets leaves the full existence problem open. Fixing an observer subtracts its speed from every other speed. Taking absolute values preserves distances, and repeated magnitudes can be discarded using the stronger threshold for the smaller set. Proving the integer-speed cases in every dimension suffices for the real-speed statement by the rational reduction. [Bohman, Holzman and Kleitman, Section 4](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v8i2r3/pdf/#page=12)
 
-## Two ways to force a witness
+## Ways to force a witness
 
 **Separation of two times.** Let \(t_1,t_2\) both clear the slower speeds. If \(\|V(t_1-t_2)\|\ge2\delta\), one of these exact times clears the full tuple. Indeed, if both fastest phases were within strict distance \(\delta\) of integers, their difference would be within strict distance \(2\delta\) of an integer. Under fastest-grid failure the entire slow window containing the successful time survives. [Lean proof](pair_separation.lean)
 
@@ -32,6 +34,12 @@ Choosing a time that maximizes the slower runners’ clearance can discard every
 Each upper bound comes from the two speeds attaining the interval endpoints. Direct substitution shows equality at the crossing, and reflection gives the other half-period. Only the first interval and its reflection survive. The unique successful pair is \((6,7)\), with times \(4/13\) and \(9/13\) modulo one. [Exact band intersections](grid_search.py) · [Lean pair classification](pair_obstruction.lean)
 
 **Divisibility of endpoint speeds.** Suppose a positive-length slow-good window has endpoints \(L,R\), and the slower speeds attaining the two endpoints both divide \(V\) as integer speed ratios. Then \(NVL\) and \(NVR\) are distinct integers. Between them, including the endpoints, is an integer \(j\) not divisible by \(N\). At \(t=j/(NV)\), all slower speeds clear because \(t\) lies in the window, and \(\|Vt\|=\|j/N\|\ge1/N\). Positive length cannot be dropped from this argument. The same file contains a simultaneous criterion for multiple added speeds using their pairwise least common multiples. [Lean proof](endpoint_divisibility.lean)
+
+**Doubling a good time.** Suppose every slower speed clears \(\delta\le1/3\) at all the times \(2^j t_0\), for \(j\ge0\), and \(Vt_0\) is nonintegral. At least one of these times clears the fastest speed as well. For integer slow speeds and a rational seed of odd denominator, the slower-speed hypothesis takes only one finite cycle of residue checks. Under fastest-pair failure, the full slow-good window containing the successful iterate survives.
+
+To prove this, write \(r(x)=\|x\|\). If both \(x\) and \(2x\) have distance strictly below \(\delta\), their nearest integers must be \(m\) and \(2m\). Any other integer would be at distance at least \(1-2r(x)>1-2\delta\ge\delta\) from \(2x\). Thus the distance doubles on each unsuccessful step. Since \(r(Vt_0)>0\), choose any \(k\) with \(2^k r(Vt_0)\ge\delta\). Some iterate with \(j\le k\) must succeed. The Lean proof also treats any integer multiplier \(b\ge2\) at thresholds \(\delta\le1/(b+1)\). This constant is sharp for the escape statement. At \(x=1/(b+1)\), multiplication by \(b\) alternates between \(x\) and \(-x\) modulo one. [Lean orbit certificate](orbit_escape.lean)
+
+Multiplication by five works in the six-speed example above. Starting at \(6/13\), the numerators cycle through \(6,4,7,9\) modulo 13. At each time the five slower speeds have clearance at least \(2/13\). Speed 11 starts at clearance \(1/13\) and reaches \(5/13\) in one step, at \(30/13\equiv4/13\pmod1\). [Lean check of the complete orbit](orbit_escape.lean)
 
 ## A modular obstruction for a putative counterexample
 

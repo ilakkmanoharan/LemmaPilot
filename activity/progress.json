@@ -3,9 +3,9 @@
     "title": "Lonely runner conjecture",
     "problem_url": "https://lefttosolve.com/p/LonelyRunnerConjecture.lonely_runner_conjecture",
     "profile_url": "https://lefttosolve.com/a/ilakkmanoharan",
-    "desk_note_id": 1299059,
+    "desk_note_id": 1310520,
     "research_url": "https://github.com/ilakkmanoharan/LemmaPilot/tree/main/activity/lonely-runner",
-    "summary": "Lean checked the exact fastest-pair failure condition 30 divides s for the family 1 through s-1, s+1, s+3/2 (s>=3), and the explicit surviving interval containing 1/s. Universal interval survival is equivalent to existence of a lonely time. The full conjecture remains open.",
+    "summary": "Lean checked an exact prime-factor test for each odd-denominator fastest-pair grid of the one-hole core, and a positive-length slower-pair fallback for all even-denominator fastest speeds. Every even denominator has infinitely many examples where all fastest pairs fail. Universal interval survival remains equivalent to full witness existence and is open.",
     "history": [
       {
         "stage": "pair-grid-lemmas-checked",
@@ -26,6 +26,10 @@
       {
         "stage": "fastest-grid-classification-kernel-checked",
         "at": "2026-12-04T19:48:17+00:00"
+      },
+      {
+        "stage": "rational-partner-rule-kernel-checked",
+        "at": "2026-12-04T20:47:17+00:00"
       }
     ],
     "research_branch": "codex/lonely-runner-interval-survival",

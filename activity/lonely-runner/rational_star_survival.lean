@@ -97,6 +97,55 @@ theorem pair_time (s : ℤ) (hs : 3 ≤ s) :
   obtain ⟨hl,hr⟩ := interior s hs
   exact clears_window s hs (1/(s:ℝ)) ⟨hl.le,hr.le⟩
 
+/-- Fixed slow speeds together with one replacement speed V. -/
+def bandSpeeds (s : ℤ) (V v : ℝ) : Prop :=
+  (∃ j : ℤ, 1 ≤ j ∧ j < s ∧ v=j) ∨ v=s+1 ∨ v=V
+
+/-- The same closed window works simultaneously for every real replacement
+speed V between s+1 and s+2 when s≥4. -/
+theorem clears_replacement_window (s : ℤ) (hs : 4 ≤ s) (V : ℝ)
+    (hlo : (s:ℝ)+1 ≤ V) (hhi : V ≤ (s:ℝ)+2) (t : ℝ)
+    (ht : t ∈ Set.Icc (leftTime s) (rightTime s)) :
+    0 < t ∧ ∀ v : ℝ, bandSpeeds s V v → ∀ z : ℤ, 1/((s:ℝ)+2) ≤ |v*t-z| := by
+  obtain ⟨hpos, hcore⟩ := clears_window s (by omega) t ht
+  refine ⟨hpos, ?_⟩
+  intro v hv z
+  rcases hv with hj | h₁ | rfl
+  · exact hcore v (Or.inl hj) z
+  · exact hcore v (Or.inr (Or.inl h₁)) z
+  have hs' : (4:ℝ) ≤ s := by exact_mod_cast hs
+  have hp : (0:ℝ) < s+2 := by linarith
+  have hleft := (div_le_iff₀ (mul_pos (show (0:ℝ)<s+1 by linarith) hp)).mp ht.1
+  have hright := (le_div_iff₀ (mul_pos (show (0:ℝ)<s-1 by linarith) hp)).mp ht.2
+  have hlow : 1+1/((s:ℝ)+2) ≤ (s+1)*t := by
+    apply le_of_mul_le_mul_right _ hp
+    have h := div_mul_cancel₀ (1:ℝ) hp.ne'
+    nlinarith
+  have htop : ((s:ℝ)+2)*t ≤ 5/3 := by
+    by_contra! h
+    have hprod := mul_lt_mul_of_pos_right h (show (0:ℝ)<s-1 by linarith)
+    nlinarith only [hprod, hright, hs']
+  have hδ : 1/((s:ℝ)+2) ≤ 1/6 := by
+    apply (div_le_div_iff₀ hp (by norm_num : (0:ℝ)<6)).mpr
+    linarith
+  apply band _ _ 1
+  · simp only [Int.cast_one]
+    exact hlow.trans (mul_le_mul_of_nonneg_right hlo hpos.le)
+  · simp only [Int.cast_one, one_add_one_eq_two]
+    linarith [mul_le_mul_of_nonneg_right hhi hpos.le]
+
+theorem replacement_pair_time (s : ℤ) (hs : 4 ≤ s) (V : ℝ)
+    (hlo : (s:ℝ)+1 ≤ V) (hhi : V ≤ (s:ℝ)+2) :
+    let t := (1:ℝ)/(1+((s:ℝ)-1))
+    0 < t ∧ ∀ v : ℝ, bandSpeeds s V v → ∀ z : ℤ, 1/((s:ℝ)+2) ≤ |v*t-z| := by
+  dsimp only
+  rw [show (1:ℝ)+((s:ℝ)-1) = s by ring]
+  obtain ⟨hl,hr⟩ := interior s (by omega : 3 ≤ s)
+  exact clears_replacement_window s hs V hlo hhi _ ⟨hl.le,hr.le⟩
+
+#print axioms clears_replacement_window
+#print axioms replacement_pair_time
+
 #print axioms interior
 #print axioms clears_window
 #print axioms pair_time

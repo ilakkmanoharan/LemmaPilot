@@ -46,3 +46,5 @@ is a denominator-\(q\) grid time. At \(p/s\), all retained residues are nonzero.
 For the remaining \(s=3,4,6\), direct choices \((b,t)\) are respectively \((1,4/11),(2,4/15),(4,4/23)\). This exhausts all \(s\ge3\).
 
 For example, \(s=30\) gives 32 runners. All 30 fastest-pair grids fail and the slower pair \(1,29\) gives \(t=1/30\), strictly above the required clearance \(1/32\). [Exact finite replay](check_half_integer_family.py)
+
+For other rational fastest speeds, a prime-factor test decides individual odd-denominator grids. It gives examples with every even reduced denominator. [General partner rule](rational-grid-rule.md)

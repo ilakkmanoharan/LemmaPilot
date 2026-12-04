@@ -3,9 +3,9 @@
     "title": "Lonely runner conjecture",
     "problem_url": "https://lefttosolve.com/p/LonelyRunnerConjecture.lonely_runner_conjecture",
     "profile_url": "https://lefttosolve.com/a/ilakkmanoharan",
-    "desk_note_id": 1310520,
+    "desk_note_id": 1314505,
     "research_url": "https://github.com/ilakkmanoharan/LemmaPilot/tree/main/activity/lonely-runner",
-    "summary": "Lean checked an exact prime-factor test for each odd-denominator fastest-pair grid of the one-hole core, and a positive-length slower-pair fallback for all even-denominator fastest speeds. Every even denominator has infinitely many examples where all fastest pairs fail. Universal interval survival remains equivalent to full witness existence and is open.",
+    "summary": "Lean verified survival of an integer translate of any existing integer-speed slow window under fastest-pair failure for reduced odd Q>=3, and positive-length survival for the one-hole core at every reduced noninteger fastest speed. All 330 fastest grids fail for V=1328/3 and s=330. The unrestricted conjecture remains open. The integer-speed boundary is also classified by a verified necessary and sufficient condition.",
     "history": [
       {
         "stage": "pair-grid-lemmas-checked",
@@ -30,6 +30,10 @@
       {
         "stage": "rational-partner-rule-kernel-checked",
         "at": "2026-12-04T20:47:17+00:00"
+      },
+      {
+        "stage": "odd-denominator-survival-kernel-checked",
+        "at": "2026-12-04T21:12:37+00:00"
       }
     ],
     "research_branch": "codex/lonely-runner-interval-survival",

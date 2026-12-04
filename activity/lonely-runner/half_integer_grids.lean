@@ -146,9 +146,9 @@ private theorem primitive (s q A p : ℤ) (hs : 3 ≤ s)
   exact (not_lt_of_ge (ht.trans (mul_le_mul_of_nonneg_left hgabs hspos))) hsmall
 
 /-- An orientation in which the small signed residue is nonnegative. -/
-private theorem oriented_certificate (s q A p : ℤ) (hs : 3 ≤ s) (hodd : ¬2 ∣ q)
+private theorem oriented_certificate (s q A p : ℤ) (hs : 3 ≤ s) (hnd : ¬s ∣ q)
     (hcore : ∀ v : ℤ, 1 ≤ v → v ≤ s+1 → v ≠ s → ∀ z : ℤ, q ≤ (s+2)*|A*v-q*z|)
-    (hsmall : (s+2)*|A*s-q*p| < q) (heven : 2 ∣ s) (horient : 0 ≤ A*s-q*p) :
+    (hsmall : (s+2)*|A*s-q*p| < q) (horient : 0 ≤ A*s-q*p) :
     ∃ w d u z : ℤ, 2 ≤ w ∧ w ≤ s+1 ∧ w*u = s*z+1 ∧ 1 ≤ d ∧
       (s+2)*d < q ∧ (s+2)*(d*w) ≤ 2*q ∧ s ∣ q-d*w := by
   let e := A*s-q*p
@@ -192,38 +192,36 @@ private theorem oriented_certificate (s q A p : ℤ) (hs : 3 ≤ s) (hodd : ¬2 
     by_contra! h
     have hz : e=0 := by dsimp [e] at *; omega
     rw [hz,zero_mul,sub_zero] at hcong
-    exact hodd (heven.trans hcong)
+    exact hnd hcong
   have hsize := mul_le_mul_of_nonneg_left hgood (show 0 ≤ s by omega)
   have herange : (s+2)*e < q := by simpa only [e, abs_of_nonneg horient] using hsmall
   refine ⟨w,e,-p,-z,hw,hws,by nlinarith only [hwunit],he,herange,?_,hcong⟩
   nlinarith only [hsize, congrArg ((s+2)* ·) hid]
 
 private theorem signed_certificate (s q A p : ℤ) (hs : 3 ≤ s)
-    (heven : 2 ∣ s) (hodd : ¬2 ∣ q)
+    (hnd : ¬s ∣ q)
     (hcore : ∀ v : ℤ, 1 ≤ v → v ≤ s+1 → v ≠ s → ∀ z : ℤ, q ≤ (s+2)*|A*v-q*z|)
     (hsmall : (s+2)*|A*s-q*p| < q) :
     ∃ w d u z : ℤ, 2 ≤ w ∧ w ≤ s+1 ∧ w*u = s*z+1 ∧ 1 ≤ d ∧
       (s+2)*d < q ∧ (s+2)*(d*w) ≤ 2*q ∧ s ∣ q-d*w := by
   by_cases h : 0 ≤ A*s-q*p
-  · exact oriented_certificate s q A p hs hodd hcore hsmall heven h
+  · exact oriented_certificate s q A p hs hnd hcore hsmall h
   · have neg_core (v : ℤ) (hv : 1 ≤ v) (hvs : v ≤ s+1) (hne : v ≠ s) (z : ℤ) :
         q ≤ (s+2)*|(-A)*v-q*z| := by
       rw [show (-A)*v-q*z = -(A*v-q*(-z)) by ring, abs_neg]
       exact hcore v hv hvs hne (-z)
     have neg_id : (-A)*s-q*(-p) = -(A*s-q*p) := by ring
-    apply oriented_certificate s q (-A) (-p) hs hodd neg_core _ heven _
+    apply oriented_certificate s q (-A) (-p) hs hnd neg_core _ _
     · rwa [neg_id,abs_neg]
     · rw [neg_id]; omega
 
-/-- Every odd grid clearing the integer core produces a small nonzero
-residue e and a unit w in the specified range with e*w congruent to q. -/
-theorem odd_grid_necessary (s q A : ℤ) (hs : 3 ≤ s)
-    (heven : 2 ∣ s) (hq : 0 < q) (hodd : ¬2 ∣ q)
+/-- Every grid clearing the integer core produces a small nonzero
+residue e and a unit w in the specified range with e*w congruent to q, unless s or s+2 divides the denominator. -/
+theorem nondividing_grid_necessary (s q A : ℤ) (hs : 3 ≤ s)
+    (hq : 0 < q) (hns : ¬s ∣ q) (hnd : ¬(s+2) ∣ q)
     (hcore : ∀ v : ℤ, 1 ≤ v → v ≤ s+1 → v ≠ s → ∀ z : ℤ, q ≤ (s+2)*|A*v-q*z|) :
     ∃ w e : ℤ, 2 ≤ w ∧ w ≤ s+1 ∧ Int.gcd w s = 1 ∧ 1 ≤ e ∧
       (s+2)*e < q ∧ s ∣ q-e*w ∧ (s+2)*e*w ≤ 2*q := by
-  have hevenN : (2:ℤ) ∣ s+2 := dvd_add heven (dvd_refl _)
-  have hnd : ¬ (s+2) ∣ q := fun h => hodd (hevenN.trans h)
   obtain ⟨v,p,hv₁,hv₂,hsmall⟩ :=
     LonelyRunner.GridPigeonhole.small_multiple (s+2) q A (by omega) hq hnd
   have hv : v = s := by
@@ -231,7 +229,7 @@ theorem odd_grid_necessary (s q A : ℤ) (hs : 3 ≤ s)
     exact (not_lt_of_ge (hcore v hv₁ (by omega) h p)) hsmall
   subst v
   obtain ⟨w,e,u,z,hw,hws,hu,he,hesmall,hsize,hcong⟩ :=
-    signed_certificate s q A p hs heven hodd hcore hsmall
+    signed_certificate s q A p hs hns hcore hsmall
   refine ⟨w,e,hw,hws,?_,he,hesmall,hcong,by simpa only [mul_assoc] using hsize⟩
   have hg : (Int.gcd w s : ℤ) ∣ w*u-s*z := dvd_sub
     (dvd_mul_of_dvd_left (Int.gcd_dvd_left w s) u)
@@ -243,6 +241,17 @@ theorem odd_grid_necessary (s q A : ℤ) (hs : 3 ≤ s)
     simp [hz] at hg
   omega
 
+/-- Every odd grid clearing the integer core produces a small nonzero
+residue e and a unit w in the specified range with e*w congruent to q. -/
+theorem odd_grid_necessary (s q A : ℤ) (hs : 3 ≤ s)
+    (heven : 2 ∣ s) (hq : 0 < q) (hodd : ¬2 ∣ q)
+    (hcore : ∀ v : ℤ, 1 ≤ v → v ≤ s+1 → v ≠ s → ∀ z : ℤ, q ≤ (s+2)*|A*v-q*z|) :
+    ∃ w e : ℤ, 2 ≤ w ∧ w ≤ s+1 ∧ Int.gcd w s = 1 ∧ 1 ≤ e ∧
+      (s+2)*e < q ∧ s ∣ q-e*w ∧ (s+2)*e*w ≤ 2*q := by
+  exact nondividing_grid_necessary s q A hs hq (fun h => hodd (heven.trans h))
+    (fun h => hodd ((dvd_add heven (dvd_refl 2)).trans h)) hcore
+
+#print axioms nondividing_grid_necessary
 #print axioms odd_grid_necessary
 
 /-- On an odd grid of denominator at most 4s+5, the small residue of the
@@ -253,7 +262,7 @@ theorem impossible (s q A p : ℤ) (hs : 30 ≤ s) (h30 : 30 ∣ s)
     (hsmall : (s+2)*|A*s-q*p| < q) : False := by
   have heven : 2 ∣ s := (show (2:ℤ) ∣ 30 by decide).trans h30
   obtain ⟨w,d,u,z,hw,_,hu,hd,_,hsize,hcong⟩ :=
-    signed_certificate s q A p (by omega) heven hodd hcore hsmall
+    signed_certificate s q A p (by omega) (fun hd => hodd (heven.trans hd)) hcore hsmall
   exact LonelyRunner.HalfIntegerTerminal.impossible s q w d u z hs h30 hcap hw
     (Or.inl hu) hd hsize hcong
 

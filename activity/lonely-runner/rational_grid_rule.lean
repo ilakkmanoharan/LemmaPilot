@@ -2,8 +2,8 @@ import half_integer_grids
 import rational_star_survival
 import Mathlib.Data.Nat.Prime.Basic
 
-/-! Exact test for a specified fastest-pair grid of odd denominator, and
-an infinite family of surviving intervals for each even rational denominator. -/
+/-! Exact tests for every rational fastest-pair grid of the one-hole core,
+including infinite all-fastest-failure families at each noninteger denominator. -/
 
 namespace LonelyRunner.HalfIntegerConverse
 
@@ -302,12 +302,14 @@ end LonelyRunner.HalfIntegerGrid
 
 namespace LonelyRunner.HalfIntegerGrid
 
-/-- Factor a candidate product x instead of searching separately for a
-unit w and an error e. This arithmetic equivalence does not assume q odd. -/
-theorem unitTest_iff_prime_factor (s q : ℤ) (hs : 3 ≤ s) (heven : 2 ∣ s) :
-    unitTest s q ↔
-      ∃ x : ℤ, 1 ≤ x ∧ s ∣ q-x ∧ (s+2)*x ≤ 2*q ∧
-        ∃ p : ℕ, p.Prime ∧ (p:ℤ) ≤ s+1 ∧ ¬(p:ℤ) ∣ s ∧ (p:ℤ) ∣ x := by
+/-- A possible signed error product must have a prime divisor that is a unit modulo s. -/
+def primeTest (s q : ℤ) : Prop :=
+  ∃ x : ℤ, 1 ≤ x ∧ s ∣ q-x ∧ (s+2)*x ≤ 2*q ∧
+    ∃ p : ℕ, p.Prime ∧ (p:ℤ) ≤ s+1 ∧ ¬(p:ℤ) ∣ s ∧ (p:ℤ) ∣ x
+
+/-- A factor of two can saturate the non-strict margin only if s+2 divides q. -/
+theorem unitTest_iff_primeTest (s q : ℤ) (hs : 3 ≤ s)
+    (hpar : 2 ∣ s ∨ ¬(s+2) ∣ q) : unitTest s q ↔ primeTest s q := by
   constructor
   · rintro ⟨w,e,hw,hws,hg,he,_,hcong,hcap⟩
     let p := w.toNat.minFac
@@ -325,12 +327,7 @@ theorem unitTest_iff_prime_factor (s q : ℤ) (hs : 3 ≤ s) (heven : 2 ∣ s) :
       hcong, by simpa only [mul_assoc] using hcap, p, hp, by omega, hpns,
       dvd_mul_of_dvd_right hdw e⟩
   · rintro ⟨x,hx,hcong,hcap,p,hp,hps,hpns,e,heq⟩
-    have hpne : p ≠ 2 := by
-      intro h
-      subst p
-      exact hpns heven
     have hp₂ := hp.two_le
-    have hp₃ : (3:ℤ) ≤ p := by omega
     have he : 1 ≤ e := by
       by_contra! h
       have := mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ (p:ℤ) by omega) (show e ≤ 0 by omega)
@@ -344,10 +341,219 @@ theorem unitTest_iff_prime_factor (s q : ℤ) (hs : 3 ≤ s) (heven : 2 ∣ s) :
     rw [hx'] at hcap hcong
     have herr : (s+2)*e < q := by
       have hpos : 0 < (s+2)*e := mul_pos (by omega) (by omega)
-      have := mul_le_mul_of_nonneg_left hp₃ hpos.le
-      nlinarith only [hcap,this,hpos]
+      by_cases h₂ : p=2
+      · subst p
+        rcases hpar with h | h
+        · exact (hpns h).elim
+        · have hle : (s+2)*e ≤ q := by
+            push_cast at hcap
+            nlinarith only [hcap]
+          exact lt_of_le_of_ne hle (fun hEq => h ⟨e,hEq.symm⟩)
+      · have hp₃ : (3:ℤ) ≤ p := by omega
+        have := mul_le_mul_of_nonneg_left hp₃ hpos.le
+        nlinarith only [hcap,this,hpos]
     exact ⟨p,e, by omega, hps, hg, he, herr, hcong, by simpa only [mul_assoc] using hcap⟩
 
+/-- Factor a candidate product x instead of searching separately for a
+unit w and an error e. This arithmetic equivalence does not assume q odd. -/
+theorem unitTest_iff_prime_factor (s q : ℤ) (hs : 3 ≤ s) (heven : 2 ∣ s) :
+    unitTest s q ↔
+      ∃ x : ℤ, 1 ≤ x ∧ s ∣ q-x ∧ (s+2)*x ≤ 2*q ∧
+        ∃ p : ℕ, p.Prime ∧ (p:ℤ) ≤ s+1 ∧ ¬(p:ℤ) ∣ s ∧ (p:ℤ) ∣ x := by
+  exact unitTest_iff_primeTest s q hs (Or.inl heven)
+
 #print axioms unitTest_iff_prime_factor
+
+end LonelyRunner.HalfIntegerGrid
+
+namespace LonelyRunner.HalfIntegerGrid
+
+/-- The denominator-d time 1/d covers the core when d is s or s+2. -/
+private theorem exact_divisor_grid (s q d : ℤ) (hs : 3 ≤ s) (hq : 0 < q)
+    (hd : d = s ∨ d = s+2) (hdiv : d ∣ q) :
+    ∃ A, LonelyRunner.HalfIntegerConverse.CoreGrid s q A := by
+  obtain ⟨A,heq⟩ := hdiv
+  have hdpos : 0 < d := by omega
+  have hA : 0 < A := by
+    by_contra! h
+    have := mul_nonpos_of_nonneg_of_nonpos hdpos.le h
+    omega
+  refine ⟨A,?_⟩
+  intro v hv₁ hv₂ hv₃ z
+  have hne : v - d*z ≠ 0 := by
+    by_cases hz : z ≤ 0
+    · have := mul_nonpos_of_nonneg_of_nonpos hdpos.le hz
+      omega
+    · by_cases hz₁ : z = 1
+      · rw [hz₁,mul_one]; omega
+      · have := mul_le_mul_of_nonneg_left (show 2 ≤ z by omega) hdpos.le
+        omega
+  have hunit : 1 ≤ |v-d*z| := by have := abs_pos.mpr hne; omega
+  rw [heq,show A*v-(d*A)*z = A*(v-d*z) by ring,abs_mul,abs_of_pos hA]
+  have hb := mul_le_mul_of_nonneg_left hunit hA.le
+  have h₁ := mul_le_mul_of_nonneg_left hb (show 0 ≤ s+2 by omega)
+  have h₂ := mul_le_mul_of_nonneg_right (show d ≤ s+2 by omega) hA.le
+  linarith
+
+/-- Complete criterion for positive q, including the two divisibility cases
+in which the strict pigeonhole or short-residue argument can stop. -/
+theorem all_modular_grids_iff (s q : ℤ) (hs : 3 ≤ s) (hq : 0 < q) :
+    (∃ A, LonelyRunner.HalfIntegerConverse.CoreGrid s q A) ↔
+      s ∣ q ∨ (s+2) ∣ q ∨ unitTest s q := by
+  constructor
+  · rintro ⟨A,hA⟩
+    by_cases h₁ : s ∣ q
+    · exact Or.inl h₁
+    by_cases h₂ : (s+2) ∣ q
+    · exact Or.inr (Or.inl h₂)
+    exact Or.inr (Or.inr (LonelyRunner.HalfIntegerObstruction.nondividing_grid_necessary
+      s q A hs hq h₁ h₂ hA))
+  · rintro (h | h | ⟨w,e,hw,hws,hg,he,herr,hcong,hcap⟩)
+    · exact exact_divisor_grid s q s hs hq (Or.inl rfl) h
+    · exact exact_divisor_grid s q (s+2) hs hq (Or.inr rfl) h
+    · exact LonelyRunner.HalfIntegerConverse.grid_of_coprime_error s q w e (by omega)
+        ⟨hw,hws⟩ hg he herr hcong (by simpa only [mul_assoc] using hcap)
+
+/-- The rule applies to every retained partner for every reduced rational
+fastest speed above s+1, including integer speeds. -/
+theorem all_partners_iff (s P Q b : ℤ) (hs : 3 ≤ s) (hQ : 0 < Q)
+    (hcop : Int.gcd Q P = 1) (hlo : Q*(s+1)<P) (hb : retained s b) :
+    worksWith s b ((P:ℝ)/Q) ↔
+      let q := P+Q*b
+      s ∣ q ∨ (s+2) ∣ q ∨ unitTest s q := by
+  have hp : 0 < P := lt_trans (mul_pos hQ (by omega)) hlo
+  have hq : 0 < P+Q*b := add_pos hp (mul_pos hQ hb.1)
+  rw [← all_modular_grids_iff s (P+Q*b) hs hq]
+  constructor
+  · exact rational_grid_reduction s P Q b hs hQ hlo hb
+  · rintro ⟨A,hA⟩
+    exact rational_grid_lift s P Q b hs hQ hcop hlo hb
+      ⟨A, fun v hv => hA v hv.1 hv.2.1 hv.2.2⟩
+
+/-- Test any fastest partner by divisibility and prime factors, for every
+parity of the core size, numerator, and denominator. -/
+theorem all_partners_prime_iff (s P Q b : ℤ) (hs : 3 ≤ s) (hQ : 0 < Q)
+    (hcop : Int.gcd Q P = 1) (hlo : Q*(s+1)<P) (hb : retained s b) :
+    worksWith s b ((P:ℝ)/Q) ↔
+      let q := P+Q*b
+      s ∣ q ∨ (s+2) ∣ q ∨ primeTest s q := by
+  rw [all_partners_iff s P Q b hs hQ hcop hlo hb]
+  dsimp only
+  by_cases h : s+2 ∣ P+Q*b
+  · simp [h]
+  · rw [unitTest_iff_primeTest s _ hs (Or.inr h)]
+
+#print axioms all_partners_prime_iff
+#print axioms all_modular_grids_iff
+#print axioms all_partners_iff
+
+end LonelyRunner.HalfIntegerGrid
+
+namespace LonelyRunner.HalfIntegerGrid
+
+/-- For N=s+2 and P=(Q+1)N, these properties put each grid outside
+the two exceptional divisibility cases. Q may be any odd divisor of s. -/
+private theorem family_parameters (s Q : ℤ) (hs : 3 ≤ s) (hQ : 3 ≤ Q)
+    (ho : Odd Q) (hQs : Q ∣ s) :
+    let N := s+2
+    let P := (Q+1)*N
+    Int.gcd Q P = 1 ∧ Q*(s+1) < P ∧
+    ∀ b : ℤ, retained s b →
+      let q := P+Q*b
+      0 < q ∧ ¬s ∣ q ∧ ¬N ∣ q ∧ q < (2*Q+1)*N := by
+  dsimp only
+  obtain ⟨j,hj⟩ := hQs
+  obtain ⟨l,hl⟩ := ho
+  have hbez : (s+2)*(-l)+Q*(1+l*j)=1 := by rw [hj]; nlinarith only [hl]
+  have hbezP : ((Q+1)*(s+2))*(-l)+Q*(1+l*j+l*(s+2))=1 := by
+    linear_combination hbez
+  have hg : (Int.gcd Q ((Q+1)*(s+2)):ℤ) ∣ 1 := by
+    calc
+      _ ∣ ((Q+1)*(s+2))*(-l) + Q*(1+l*j+l*(s+2)) :=
+        dvd_add (dvd_mul_of_dvd_left (Int.gcd_dvd_right Q ((Q+1)*(s+2))) _)
+          (dvd_mul_of_dvd_left (Int.gcd_dvd_left Q ((Q+1)*(s+2))) _)
+      _ = 1 := hbezP
+  have hgpos : (Int.gcd Q ((Q+1)*(s+2)):ℤ) ≠ 0 := by
+    rintro hz; rw [hz] at hg; norm_num at hg
+  have hgsmall := Int.le_of_dvd (show (0:ℤ)<1 by decide) hg
+  refine ⟨by omega, by nlinarith,?_⟩
+  intro b hb
+  have hb₁ := hb.1
+  have hb₂ := hb.2.1
+  have hqpos := mul_pos (show 0<Q+1 by omega) (show 0<s+2 by omega)
+  refine ⟨add_pos hqpos (mul_pos (by omega) hb₁), ?_, ?_, ?_⟩
+  · intro h
+    obtain ⟨k,hk⟩ := (show Q ∣ s from ⟨j,hj⟩).trans h
+    have hd : Q ∣ 2 := ⟨k-(s+2)-b-j,by linear_combination hk - hj⟩
+    have := Int.le_of_dvd (show (0:ℤ)<2 by decide) hd
+    omega
+  · intro h
+    have hmul : s+2 ∣ Q*b :=
+      (dvd_add_right (dvd_mul_left _ _)).mp h
+    have hbdiv : s+2 ∣ b := by
+      have hsum : s+2 ∣ (s+2)*(-l*b)+(Q*b)*(1+l*j) :=
+        dvd_add (dvd_mul_right _ _) (dvd_mul_of_dvd_left hmul _)
+      convert hsum using 1
+      linear_combination -b*hbez
+    have hle := Int.le_of_dvd (show 0<b by omega) hbdiv
+    omega
+  · have := mul_lt_mul_of_pos_left (show b<s+2 by omega) (show 0<Q by omega)
+    linarith
+
+/-- For every odd denominator Q≥3 there are infinitely many one-hole cores
+on which every fastest pair fails. Any s divisible by Q and all primes below
+4Q+2 works with the reduced fastest speed (Q+1)(s+2)/Q. -/
+theorem odd_denominator_family (s Q : ℤ) (hs : 4 ≤ s) (hQ : 3 ≤ Q)
+    (ho : Odd Q) (hQs : Q ∣ s)
+    (hprimes : ∀ p : ℕ, p.Prime → (p:ℤ)<4*Q+2 → (p:ℤ) ∣ s) :
+    let P := (Q+1)*(s+2)
+    Int.gcd Q P = 1 ∧ Q*(s+1)<P ∧
+      ∀ b : ℤ, retained s b → ¬ worksWith s b ((P:ℝ)/Q) := by
+  dsimp only
+  obtain ⟨hc,hlo,hbdata⟩ := family_parameters s Q (by omega) hQ ho hQs
+  refine ⟨hc,hlo,?_⟩
+  intro b hb hworks
+  obtain ⟨hq,hns,hnN,hcap⟩ := hbdata b hb
+  obtain ⟨A,hA⟩ := rational_grid_reduction s _ Q b (by omega) (by omega) hlo hb hworks
+  have hu := LonelyRunner.HalfIntegerObstruction.nondividing_grid_necessary s _ A
+    (by omega) hq hns hnN hA
+  have heven : 2 ∣ s := hprimes 2 Nat.prime_two (by omega)
+  obtain ⟨x,hx,_,hsize,p,hp,_,hnp,hdp⟩ := (unitTest_iff_prime_factor s _ (by omega) heven).mp hu
+  have hxb : x < 4*Q+2 := by
+    by_contra! h
+    have hm := mul_le_mul_of_nonneg_left h (show 0 ≤ s+2 by omega)
+    nlinarith only [hm,hsize,hcap]
+  have hple := Int.le_of_dvd (show 0 < x by omega) hdp
+  exact hnp (hprimes p hp (by omega))
+
+set_option maxHeartbeats 2000000 in
+/-- A smaller directly checkable example uses only the products
+2,5,8,11 permitted by the grid congruence and size bound. -/
+theorem no_fastest_at_1328_thirds (b : ℤ) (hb : retained 330 b) :
+    ¬ worksWith 330 b ((1328:ℝ)/3) := by
+  intro hworks
+  obtain ⟨_,hlo,hbdata⟩ := family_parameters 330 3 (by decide) (by decide) (by decide) (by decide)
+  obtain ⟨hq,hns,hnN,hcap⟩ := hbdata b hb
+  obtain ⟨A,hA⟩ := rational_grid_reduction 330 1328 3 b (by decide) (by decide) (by decide) hb hworks
+  norm_num at hq hns hnN hcap
+  obtain ⟨w,e,hw,_,hg,he,_,hd,hsize⟩ :=
+    LonelyRunner.HalfIntegerObstruction.nondividing_grid_necessary 330 _ A (by decide) hq hns hnN hA
+  let x := e*w
+  have hxp : 0<x := mul_pos (by omega) (by omega)
+  have hxcap : x<14 := by dsimp [x]; nlinarith only [hsize,hcap]
+  obtain ⟨k,hk⟩ := hd
+  change 1328+3*b-x=330*k at hk
+  have hwpos : 0 < w := by omega
+  have hdw : w ∣ x := ⟨e,by dsimp [x]; ring⟩
+  have hwb := Int.le_of_dvd hxp hdw
+  have hcases : x=2 ∨ x=5 ∨ x=8 ∨ x=11 := by omega
+  have hbound : w ≤ 13 := by omega
+  clear hk hsize hA hworks hcap hq hns hnN hbdata hlo hwb hxp hxcap
+  interval_cases w <;> first
+    | exact absurd hg (by decide)
+    | (rcases hcases with h | h | h | h <;> rw [h] at hdw <;> norm_num at hdw)
+
+#print axioms odd_denominator_family
+#print axioms no_fastest_at_1328_thirds
 
 end LonelyRunner.HalfIntegerGrid

@@ -6,6 +6,8 @@ For an explicit infinite family where all fastest pairs fail, take \(s=30,60,90,
 
 More generally, fix any even denominator \(Q\). If every prime below \(4Q\) divides \(s\), every reduced fastest speed \(P/Q\) strictly between \(s+1\) and \(s+2\) makes all fastest grids fail. The same explicit interval survives throughout the band. At \(Q=4\) one can take \(s=30030\), giving 30,030 failing fastest-pair grids. [General family and fixed-partner test](rational-grid-rule.md)
 
+For any positive integer slower speeds, start with a nonempty slower-good window. An integer shift preserves every slower phase. For a reduced added speed \(P/Q\), some shift puts a chosen point of that window at fastest clearance at least \((Q-1)/(2Q)\). When this reaches the target and all fastest pairs fail, the **entire translated window** survives. At the usual threshold this includes every odd \(Q\ge3\) for at least three runners. In the one-hole family there is an explicit slower window, yielding unconditional positive-length survival for all noninteger rational fastest speeds. [Translation proof](integer_translates.lean) · [Construction and odd-denominator examples](rational-grid-rule.md)
+
 ## What a universal survival proof would settle
 
 For each configuration the following statements are equivalent.

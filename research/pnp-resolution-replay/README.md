@@ -662,3 +662,43 @@ copying, allocation, or compiler costs.
 arena records and explicit addresses. Instrument the remaining
 operations, then prove the generated trace is dominated by the packet
 ledger under a specified RAM transition semantics.
+
+### Flat arena for packet, row, and projected-key transfers
+
+**Result.** [SatFlatArena.lean](SatFlatArena.lean) adds a flat Boolean
+arena and region descriptors carrying a start address and length.
+The arena interface emits an event with the address for every explicit
+cell read or append. Lean proves the region read returns the original
+bits and that a write/read round trip emits exactly two events per bit.
+The input packet is stored as one contiguous canonical bit region and
+decoded at the boundary. Saved rows contain only bit cells in bag order,
+and the child-separator keys also round-trip through arena regions.
+Lean proves that interpreting these rows gives the original assignment
+table, including bags with repeated variable IDs. The encoded SAT decision
+or rejection is unchanged on all bit strings.
+
+The scheduled arena trace includes candidate rows, retained rows, and
+both child-key projections per candidate, even when a Boolean test may
+short-circuit. Lean proves the exact event count for that schedule and
+bounds it by `12T w 2^w` for T tree nodes and maximum bag size w. The
+whole-packet ledger adds at most `2c(n+1)^3` for packet transfers and
+`12c(n+1)^(k+4)` for row/key transfers to the previous finite-array
+reserve. The theorem `flat_packet_bound` gives the resulting
+`71c(n+1)^(k+4)` at the stated per-event charge, for input length n
+and fixed logarithmic width factor k. A smoke run matched the reference
+on all 1,023 bit strings of length 0–9 and exercised six SAT, UNSAT,
+trailing-data and cap cases. The full Lean replay passes.
+
+**Boundary.** The exact event count covers the scheduled arena transfers.
+It is not a full execution trace of the program. The decoder reconstructs
+structured packet objects at the boundary. Internal host operations in
+packet parsing, checker scans, row and key evaluation, direct-address
+index operations, and allocation are not emitted into the arena log.
+The whole-packet inequality composes their earlier resource reserves
+with the checked transfer schedule; it does not prove that every native
+operation is covered.
+
+**Plan.** Make the checker consume flat packet records directly and
+make the table solver retain and read only arena addresses. Emit control,
+index, and allocator events in one interpreter, then prove a simulation
+and one complete trace-to-ledger theorem.

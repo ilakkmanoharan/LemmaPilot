@@ -90,3 +90,20 @@ unit-propagation budget.
 
 For the RUP definition, see Baek, Carneiro and Heule,
 [FRAT](https://www.cs.cmu.edu/~mheule/publications/FRAT-TACAS.pdf), §2.
+
+## RUP clause additions with fresh variables
+
+`SatResolutionRupAdditions.lean` leaves learned clauses free to use any
+natural-number variable index. It fixes all variables outside the input
+vocabulary to false, drops satisfied clauses, and removes fixed false literals.
+The restricted RUP check either preserves the remaining propagations or finds
+an earlier conflict. Deletions and tautological additions are preserved by
+this projection.
+
+Each projected addition propagates at most one unit for each input variable,
+regardless of the variable indices or number of fresh variables in the source
+proof. On unary PHP with `n` holes and `a` clause additions, Lean verifies
+`2^m ≤ a*(n+1)*n` for positive `m` with `144*m ≤ n`. Consequently
+`a ≥ 2^(n/288)` for `n ≥ 9216`, with integer division in the exponent.
+The original addition count charges learned and tautological clauses, and
+deletions are free.

@@ -220,3 +220,24 @@ At eight selectors the counts were:
 
 The values are cache probes, including hits. The controlled splitter is
 held fixed across the four columns.
+
+## Adaptive splitting without selector priority
+
+`SatAdaptiveCache.conflictFirstUnits` verifies that branching on the
+conflict variable of the connected anchor family produces complementary
+units in both children. Unit propagation closes both immediately.
+The selector-first assumption is therefore essential to the lower bound
+for that family.
+
+Functional pigeonhole grids illustrate a second obstacle.
+`restrictAnyHole` checks the Boolean row and column constraints after
+choosing any hole for the first pigeon. Row and column exclusions force
+all other cells in the chosen row and column to false. Swapping the
+chosen column with column zero identifies the surviving grid with the
+same smaller grid for every hole choice. `zeroHoleConflict` verifies
+the terminal conflict. In the row-splitting model with one cached grid
+per size, `mergedRowBranches_exact` gives exactly `n*(n+1)/2` outgoing
+hole choices across the expanded grids. This counts choices in a
+symmetry-aware strategy. The Lean model uses Boolean grid constraints
+and does not implement a general CNF canonicalizer or bound arbitrary
+adaptive search.

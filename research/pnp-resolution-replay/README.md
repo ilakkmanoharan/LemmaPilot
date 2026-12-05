@@ -125,11 +125,27 @@ projected clause.
 The module verifies the three RAT additions for a conjunction definition,
 the four RAT additions for Cook's gate `y ↔ a ∨ (b ∧ c)`, and a
 clause-count-preserving embedding of extended resolution into DRAT.
-The polynomial upper bounds for the full unary pigeonhole family are
-published results used externally here. Grosof, Zhang and Heule give
+Grosof, Zhang and Heule give
 polynomial DRAT clause-addition counts for the same pairwise unary encoding
 in [Towards the Shortest DRAT Proof of the Pigeonhole Principle](https://www.cs.cmu.edu/~mheule/publications/PoS22-PHP.pdf).
 Buss and Thapen's [DRAT and Propagation Redundancy Proofs Without New Variables](https://arxiv.org/abs/1909.00520)
 also gives the ingredients for polynomial DRAT refutations of unary PHP
 without fresh variables, using deletion. The earlier exponential
 clause-addition theorem applies to RUP.
+
+
+## Cook's full DRAT refutation and addition count
+
+`SatResolutionCook.lean` verifies the entire recursive Cook construction
+on the standard unary input, with no external premise. The new variable
+for each retained cell is the disjunction of the old cell and the conjunction
+that reroutes a pigeon from the deleted hole. Each round checks fresh variable
+allocation, adds four RAT clauses per new cell, adds two RUP clauses per
+collision, and adds one RUP clause per retained pigeon. The old grid and the
+helper clauses are deleted for free, and the last round derives the empty clause.
+
+The resulting cost is the sum of `k^3 + 5*k^2 + 5*k + 1` over
+`0 ≤ k < n`. Lean checks the exact closed form as the integer identity
+`12 * additionCount n + 8*n = 3*n^4 + 14*n^3 + 3*n^2`, as well as a
+quartic upper bound. This is the count for the Cook-style construction
+described in §5.2 of the Grosof–Zhang–Heule paper linked above.

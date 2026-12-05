@@ -27,7 +27,7 @@ def formula (n : Nat) : CNF := positiveClauses n ++ collisionClauses n
 
 def size (f : CNF) : Nat := f.length + f.flatten.length
 
-private theorem flatMap_length {α β : Type} (xs : List α) (f : α → List β)
+theorem flatMap_length {α β : Type} (xs : List α) (f : α → List β)
     (k : Nat) (constant : ∀ x ∈ xs, (f x).length = k) :
     (xs.flatMap f).length = xs.length * k := by
   induction xs with
@@ -79,7 +79,7 @@ theorem var_injective_on_holes {n p q h k : Nat}
   subst q
   exact ⟨rfl, by unfold var at eq; omega⟩
 
-private theorem pair_mem {ps : List Nat} {p q : Nat}
+theorem pair_mem {ps : List Nat} {p q : Nat}
     (hp : p ∈ ps) (hq : q ∈ ps) (different : p ≠ q) :
     (p, q) ∈ pairs ps ∨ (q, p) ∈ pairs ps := by
   induction ps with

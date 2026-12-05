@@ -31,7 +31,8 @@ patch -s -d "$scratch" -p1 < "$here/tableau.patch"
 patch -s -d "$scratch" -p1 < "$here/composition.patch"
 cp "$subset" "$scratch/PSubsetUpstream.lean"
 cp "$here/ExactBridge.lean" "$here/TableauInterop.lean" "$here/VerifierAdapter.lean" \
-  "$here/UnaryCompare.lean" "$here/UnaryHorner.lean" "$scratch/"
+  "$here/UnaryCompare.lean" "$here/UnaryHorner.lean" "$here/WitnessGate.lean" \
+  "$here/TaggedWitnessGate.lean" "$scratch/"
 
 cd "$formal"
 lake build +FormalConjecturesForMathlib.Computability.Complexity +Mathlib.Tactic.Ring \
@@ -41,7 +42,7 @@ lake env bash -c '
   set -euo pipefail
   scratch=$1
   export LEAN_PATH="$scratch${LEAN_PATH:+:$LEAN_PATH}"
-  for module in Comp PSubsetUpstream ExactBridge "$2" $3 TableauInterop VerifierAdapter UnaryCompare UnaryHorner; do
+  for module in Comp PSubsetUpstream ExactBridge "$2" $3 TableauInterop VerifierAdapter UnaryCompare UnaryHorner WitnessGate TaggedWitnessGate; do
     lean --trust=0 --root="$scratch" -DautoImplicit=false -DmaxHeartbeats=1800000 \
       -o "$scratch/$module.olean" "$scratch/$module.lean" 2>&1 | tee "$scratch/$module.log"
     if grep -Eq "sorryAx|declaration uses .sorry." "$scratch/$module.log"; then

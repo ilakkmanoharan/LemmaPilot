@@ -88,9 +88,10 @@ private theorem tailMem {coeffs cs : List ℕ} (h : cs ∈ coeffs.tails.toFinset
 def entry {coeffs : List ℕ} (cs : Suffix coeffs) : Label coeffs :=
   (cs, .multiply .head)
 
-def program (coeffs : List ℕ) (label : Label coeffs) : TM2.Stmt (SΓ Counter) (Label coeffs) Bool :=
+def program (coeffs : List ℕ) (label : Label coeffs)
+    (post : Phase → TM2.Stmt (SΓ Counter) (Label coeffs) Bool := fun _ => .halt) : TM2.Stmt (SΓ Counter) (Label coeffs) Bool :=
   match _h : label.1.val with
-  | [] => .halt
+  | [] => post label.2
   | c :: _ => stage c (fun phase => (label.1, phase))
       (entry ⟨label.1.val.tail, tailMem label.1.property⟩) label.2
 
@@ -104,9 +105,10 @@ def steps (n : ℕ) : List ℕ → ℕ → ℕ
 
 theorem programRun {coeffs : List ℕ} (cs : List ℕ) (mem : cs ∈ coeffs.tails.toFinset)
     (F : Counter → ℕ) (indexZero : F .index = 0) (prodZero : F .product = 0)
-    (tempZero : F .temporary = 0) (flag : Bool) (out : List Bool) :
+    (tempZero : F .temporary = 0) (flag : Bool) (out : List Bool)
+    (post : Phase → TM2.Stmt (SΓ Counter) (Label coeffs) Bool := fun _ => .halt) :
     ∃ finalFlag,
-      Run (program coeffs) (steps (F .argument) cs (F .accumulator))
+      Run (fun l => program coeffs l post) (steps (F .argument) cs (F .accumulator))
         ⟨some (entry ⟨cs, mem⟩), flag, st F out⟩
         ⟨some (entry ⟨[], by simp⟩), finalFlag, st (update F .accumulator
           (value (F .argument) cs (F .accumulator))) out⟩ := by
@@ -115,12 +117,12 @@ theorem programRun {coeffs : List ℕ} (cs : List ℕ) (mem : cs ∈ coeffs.tail
     have heq : update F Counter.accumulator (F Counter.accumulator) = F := by
       funext c
       cases c <;> simp
-    exact ⟨flag, by simpa [steps, value, heq] using (Run.zero (M := program coeffs)
+    exact ⟨flag, by simpa [steps, value, heq] using (Run.zero (M := fun l => program coeffs l post)
       ⟨some (entry ⟨[], mem⟩), flag, st F out⟩)⟩
   | cons c cs ih =>
     let F' := update F Counter.accumulator (F .accumulator * F .argument + c)
     have mem' : cs ∈ coeffs.tails.toFinset := tailMem mem
-    have hstage := stageRun (program := program coeffs) (coefficient := c)
+    have hstage := stageRun (program := fun l => program coeffs l post) (coefficient := c)
       (label := fun phase => (⟨c :: cs, mem⟩, phase)) (next := entry ⟨cs, mem'⟩)
       (fun phase => by simp [program]) F indexZero prodZero tempZero flag out
     obtain ⟨finalFlag, htail⟩ := ih mem' F'
@@ -178,17 +180,17 @@ theorem polynomialCoefficients (p : Polynomial ℕ) :
 /-- From preloaded counters, the finite program evaluates any fixed natural polynomial.
 The witness counter and the input-length counter remain available after evaluation. -/
 theorem evalPolynomialRun (p : Polynomial ℕ) :
-    ∃ (coeffs : List ℕ) (time : Polynomial ℕ), ∀ (F : Counter → ℕ),
+    ∃ (coeffs : List ℕ) (time : Polynomial ℕ), ∀ (post : Phase → TM2.Stmt (SΓ Counter) (Label coeffs) Bool) (F : Counter → ℕ),
       F .accumulator = 0 → F .index = 0 → F .product = 0 → F .temporary = 0 →
       ∀ (flag : Bool) (out : List Bool), ∃ finalFlag,
-        RunLe (program coeffs) (time.eval (F .argument))
+        RunLe (fun l => program coeffs l post) (time.eval (F .argument))
           ⟨some (entry ⟨coeffs, by simp [List.mem_tails]⟩), flag, st F out⟩
           ⟨some (entry ⟨[], by simp⟩), finalFlag,
             st (update F .accumulator (p.eval (F .argument))) out⟩ := by
   obtain ⟨coeffs, correct⟩ := polynomialCoefficients p
   obtain ⟨time, budget⟩ := stepsIsPoly coeffs (IsPoly.const 0)
-  refine ⟨coeffs, time, fun F ha hi hp ht flag out => ?_⟩
-  obtain ⟨finalFlag, h⟩ := programRun (coeffs := coeffs) coeffs (by simp [List.mem_tails]) F hi hp ht flag out
+  refine ⟨coeffs, time, fun post F ha hi hp ht flag out => ?_⟩
+  obtain ⟨finalFlag, h⟩ := programRun (coeffs := coeffs) coeffs (by simp [List.mem_tails]) F hi hp ht flag out post
   rw [ha, correct] at h
   exact ⟨finalFlag, h.le (Nat.le_of_eq (budget (F .argument)))⟩
 

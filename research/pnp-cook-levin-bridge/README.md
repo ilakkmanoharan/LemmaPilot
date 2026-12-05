@@ -39,6 +39,24 @@ All audited declarations report `propext`, `Classical.choice` and
 | `UnaryCompare.compareCounts` | A TM2 machine checks whether the second unary count is at most the first in at most `2 * n + 1` transitions for `n` encoded input bits. |
 | `verifierTransportOfBoundedComputable` | A polynomial-time machine for the full guarded Boolean relation suffices for `VerifierTransport`. |
 
+## Integrated TM2 witness gate
+
+`TaggedWitnessGate.dispatchWithinPolynomial` checks a single finite TM2
+machine prefix on the actual tagged pair encoding. The machine reads both
+lengths, preserves the verifier's encoded pair in reverse on a buffer,
+evaluates the original witness polynomial, compares the lengths, and reaches
+the selected continuation. The reject continuation is selected exactly when
+`w.length > p.eval x.length`. In `dispatchGate`, the gate's duration and
+result are fixed independently of the two continuation programs. The bound
+in `dispatchWithinPolynomial` is a polynomial in the tagged input length.
+
+| Checked declaration | Scope |
+| --- | --- |
+| `WitnessGate.boundedGate` | Runs evaluation and destructive unary comparison in the same program on preloaded counters. |
+| `TaggedWitnessGate.loadTagged` | Loads the argument and witness lengths and recodes the original input, in `x.length + w.length + 2` transitions. |
+| `TaggedWitnessGate.dispatchWithinPolynomial` | Bundles the parser, evaluator, comparison and dispatch as one finite TM2 machine prefix. |
+| `TaggedWitnessGate.overlongHalts` | With the concrete reject handler, overlong inputs halt in polynomial time with scratch data still present. |
+
 ## Remaining proof obligations
 
 The direct bridge `equalityFromTableau` takes `VerifierTransport`,
@@ -48,13 +66,13 @@ language. `DenseToThree` must turn the dense SAT bitstream into a string
 in the canonical width-three encoding, using a TM2 machine with the raw
 bitstream as input and the pinned bitstring representation as output.
 
-The tagged recoder and checking-relation composition are now complete.
-The remaining input-side work is to assemble one machine that extracts both
-lengths while retaining the verifier input, runs the evaluation and comparison
-routines, rejects overlong witnesses, and dispatches the remaining inputs to
-the original verifier. It must also handle the fixed empty-input case and
-bound the time of the combined run. Enlarging the witness cap alone can
-change which instances the verifier accepts.
+The verifier adapter still needs an end-to-end halting theorem. The checked
+prefix stops at a continuation label. The reject continuation must clear
+scratch and emit the canonical false output. The accept continuation must
+reverse and transfer the buffered bits, run the original verifier, and
+account for the remaining computation. The empty-input convention of
+`boundedVerifier` also needs to be implemented in the continuations.
+These obligations keep `VerifierTransport` open.
 
 The output adapter still needs a polynomial-time conversion from the dense
 tableau bitstream to the concrete width-three encoding. Its proof must

@@ -444,3 +444,30 @@ least 2^floor(k/3), even before adding the exterior-mask and cycle-space
 allowances. The estimate alone therefore gives no positive exponent
 in this regime. This is a statement about the upper estimate, not a
 lower bound on the number of actual alignments.
+
+## Boundary constraints on the moved support
+
+`SatTseitinBoundarySupports` checks two necessary tests for a proposed
+moved support. In a host with no quadrilateral, two fixed neighbors
+force the common neighbor's image. At a fixed anchor, injectivity
+forbids moving a neighbor if all its other host neighbors retain
+their labels. Both tests can reject supports without enumerating
+the embeddings inside them.
+
+The anchored order also improves the per-support count. At the first
+edge from a fixed anchor, a moved child cannot use its original image.
+At a later edge, the parent's already assigned predecessor occupies
+one of its neighbor images. The checked enumeration and trace
+construction therefore give at most (d-1)^j embeddings for a fixed
+j-vertex support, and a sum of these weights over supports that pass
+the boundary tests.
+
+On the 32-vertex cubic fixture after deleting (3,4), (5,6), and
+(15,31), Lean checks that the empty set is the only support of size
+at most three to pass. Consequently the identity is the only
+edge-preserving injective map in that support range. This gives
+zero alignment loss for this fixture and range, below the k/3
+history allowance at k=3. It does not certify that all relevant
+alignments on the fixture move at most three vertices, or that
+every adaptive run on a cubic expander has a small feasible-support
+sum. Exterior deletion and cycle-space losses also remain separate.

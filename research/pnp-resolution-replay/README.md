@@ -352,3 +352,29 @@ each bucket contains at most 2^s histories, `exponentAfterMerging`
 gives at least 2^(floor(k/3)-s) keys for s <= floor(k/3).
 No sufficiently small uniform multiplicity bound is established for
 adaptive decomposition and sign-preserving renaming.
+
+## Cycle-space bounds on histories sharing a key
+
+`SatTseitinFibers.alignedFiberBound` counts distinct assignment words
+on a common deleted edge set with fixed retained vertex labels and
+fixed target charges there. If r of the k edge columns are independent
+on the retained vertices, then fixing the other k-r bits determines the
+selected bits. Hence there are at most 2^(k-r) words per aligned class.
+`retainedPivots_independent` verifies a leaf-removal certificate for
+that independence when every pivot vertex remains visible.
+
+`collapsedCharge` verifies that vertex charge totals commute with
+contracting buckets of vertices, including detached even components.
+One can keep the vertices of the odd component as singleton buckets
+and use one total-charge coordinate per even component. The latter
+coordinates are known to be zero in the preserved histories. Deleted
+edges internal to one bucket cancel, while edges across two buckets
+toggle both totals.
+
+`keyCountFromAlignedCovers` combines alignment and cycle-space loss
+with the previous history count. With at most 2^a aligned classes
+per canonical key and at most 2^q histories per class, the bound is
+2^(floor(k/3)-a-q) keys when a+q <= floor(k/3). The model needs the
+class cover and distinct assignment-word accounting. It does not
+bound how many deleted edge sets and embedded residual alignments
+a canonical key can represent for arbitrary adaptive splitting.

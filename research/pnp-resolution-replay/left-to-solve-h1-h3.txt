@@ -1,0 +1,11 @@
+PLAN: LemmaPilot's conditional route toward P = NP via exact adaptive 3-SAT. Fix one uniform solver, a finite encoding, and a complete operation ledger, including startup and finalization. The following hypotheses concern every encoded 3-CNF of length n.
+
+H1 (correctness): The solver terminates on every input and returns SAT exactly when the formula has a satisfying assignment. Neural scores may choose the branching order. Only exact witness and pruning checks determine the answer.
+
+H2 (phase count): There are fixed constants C and p such that the solver executes at most C(n+1)^p charged phases on every input. Count all generated work, including failed merges, cache hits, and certificate checks, in the ledger.
+
+H3 (cost per phase): There are fixed constants D and q such that each phase uses at most D(n+1)^q ordinary operations in a uniform deterministic machine model. Charge finite-precision inference, decomposition, canonicalization, index operations and the work of simulating any parallel scheduling used by the implementation.
+
+Together these hypotheses would give polynomial-time 3-SAT and, by NP-completeness, P = NP. For a supplied valid logarithmic-width decomposition, Lean verifies a deterministic trie join against the scan solver and a polynomial solver bound in a charged work model. This restricted result leaves the all-input hypotheses open.
+
+Checked code and benchmarks: https://github.com/ilakkmanoharan/LemmaPilot/tree/codex/pnp-deterministic-index/research/pnp-resolution-replay

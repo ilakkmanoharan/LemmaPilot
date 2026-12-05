@@ -363,3 +363,56 @@ a polynomial bound for unrestricted SAT.
 specification and count its work using a deterministic index. Then increase
 bag and separator sizes independently and include checker costs in the
 end-to-end comparison.
+
+### Deterministic indexed joins in Lean
+
+**Result.** [SatIndexedJoin.lean](SatIndexedJoin.lean) implements a bit trie,
+with one branch per Boolean value and an explicit terminal marker. At each
+edge, the solver computes the ordered bag intersection once and builds one
+trie from the projected child rows. Membership of a parent projection
+agrees with the existential scan of child rows. Lean proves equality of the
+whole indexed and scan tables, and equality of the checked SAT decisions,
+including rejection of invalid certificates.
+
+A lookup takes at most one step per bit plus one. Insertion takes exactly
+one recursive step per bit plus a terminal step. For maximum bag size w
+and T tree nodes, the indexed cost ledger reserves at most 6T*2^w slots,
+compared with 4T*2^(2w) for linear-scan joins in the previous ledger. The
+indexed slots cover node overhead, candidate rows, projection and
+insertion for child rows, and at most two lookups per candidate. With at
+most n+1 nodes, w <= k*floor(log2(n+1)) and charge c*(n+1)^3 per slot,
+Lean proves a bound of 6c*(n+1)^(k+4). The per-slot charge covers generating
+and testing rows, scanning identifiers for intersections, constructing
+keys from bag assignments, and traversing the trie. It is a defined cost
+model for the solver phase.
+
+The native Lean benchmark uses ten sliding-path inputs, both SAT and
+UNSAT at separator sizes 4, 6, 8, 10 and 11. Both solvers receive the same
+CNF and path certificate. The checker column measures validation alone.
+Both solver columns measure validation plus the solve. Each figure is
+the median of five runs on one machine. Formula and certificate
+construction are outside the timed region.
+
+| Separator | Case | Checker alone (ms) | Scan with checker (ms) | Trie with checker (ms) |
+| ---: | --- | ---: | ---: | ---: |
+| 4 | SAT | 0.009 | 0.177 | 0.094 |
+| 8 | SAT | 0.014 | 31.933 | 2.956 |
+| 10 | SAT | 0.017 | 496.208 | 15.215 |
+| 11 | SAT | 0.019 | 2013.585 | 35.120 |
+| 11 | UNSAT | 0.020 | 1822.928 | 32.982 |
+
+See the [raw data](indexed-join-benchmark.csv) and
+[Lean benchmark](BenchmarkIndexedJoin.lean). Reproduce with
+`./benchmark-indexed.sh /path/to/lean /path/to/leanc`.
+The [Left to Solve note](left-to-solve-h1-h3.txt) states H1–H3 for the
+unrestricted solver separately.
+
+**Boundary.** The indexed theorem bounds solver work in the charged model
+for a supplied decomposition. The checker was included in both timing
+columns, and its formal bit-cost bound remains separate. The benchmark
+covers sliding paths and compares the two Lean table solvers. Its timings
+do not establish a general speed ordering or an unrestricted SAT bound.
+
+**Plan.** Formalize the checker's complete cost ledger, then benchmark
+branching tree shapes and independently vary bag size, separator size and
+feasible table density.

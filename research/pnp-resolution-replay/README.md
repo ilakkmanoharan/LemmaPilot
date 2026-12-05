@@ -107,3 +107,29 @@ proof. On unary PHP with `n` holes and `a` clause additions, Lean verifies
 `a ≥ 2^(n/288)` for `n ≥ 9216`, with integer division in the exponent.
 The original addition count charges learned and tautological clauses, and
 deletions are free.
+
+## RAT/DRAT and the fresh-pivot obstruction
+
+`SatResolutionDrat.lean` uses the asymmetric-resolvent RAT test specified in
+[Cruz-Filipe et al., §2](https://www.cs.cmu.edu/~mheule/publications/lrat.pdf).
+Lean verifies that RAT preserves satisfiability by repairing a model at its
+pivot. It also verifies closure under the earlier variable restriction when
+the pivot is retained.
+
+If the restriction fixes the pivot, a legal addition can become illegal.
+For example, `(z ∨ x)` is RAT on fresh `z` over the single clause `(¬x)`.
+Fixing `z=false` leaves the input unchanged and turns the addition into
+`(x)`, which fails both RUP and RAT. The formal example retains a nonempty
+projected clause.
+
+The module verifies the three RAT additions for a conjunction definition,
+the four RAT additions for Cook's gate `y ↔ a ∨ (b ∧ c)`, and a
+clause-count-preserving embedding of extended resolution into DRAT.
+The polynomial upper bounds for the full unary pigeonhole family are
+published results used externally here. Grosof, Zhang and Heule give
+polynomial DRAT clause-addition counts for the same pairwise unary encoding
+in [Towards the Shortest DRAT Proof of the Pigeonhole Principle](https://www.cs.cmu.edu/~mheule/publications/PoS22-PHP.pdf).
+Buss and Thapen's [DRAT and Propagation Redundancy Proofs Without New Variables](https://arxiv.org/abs/1909.00520)
+also gives the ingredients for polynomial DRAT refutations of unary PHP
+without fresh variables, using deletion. The earlier exponential
+clause-addition theorem applies to RUP.

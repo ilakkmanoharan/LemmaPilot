@@ -71,7 +71,7 @@ private theorem projectedMem {variables : Nat} {c : Clause} {f : CNF}
   classical
   exact List.mem_filterMap.mpr ⟨c, mem, by simp [project, alive]⟩
 
-private theorem projectWitness {variables : Nat} {c : Clause} {f : CNF}
+theorem projectWitness {variables : Nat} {c : Clause} {f : CNF}
     (mem : c ∈ projectCNF variables f) :
     ∃ d ∈ f, Survives variables d ∧ c = keep variables d := by
   classical
@@ -182,7 +182,7 @@ theorem projectedPropagationBudget {variables : Nat} {active : CNF} {guard units
     exact List.mem_range.mpr (propagatedInRange run l hl)
   simpa using (propagatedVariablesNodup run).length_le_of_subset covered
 
-private theorem keepTautological {variables : Nat} {c : Clause}
+theorem keepTautological {variables : Nat} {c : Clause}
     (alive : Survives variables c) (taut : Tautological c) :
     Tautological (keep variables c) := by
   obtain ⟨l, hl, partner⟩ := taut

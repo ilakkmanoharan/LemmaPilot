@@ -168,7 +168,7 @@ theorem compileRefutation {base active : CNF} {cost : Nat}
     SatResolutionSlice.removeWeakeningRefutation trace (eq ▸ hd)
   exact ⟨pure, checked, Nat.le_trans len bound, contradiction⟩
 
-private theorem coveredByPivot {parent rest : Clause} (pivot : Literal)
+theorem coveredByPivot {parent rest : Clause} (pivot : Literal)
     (filtered : parent.filter (· != pivot) ⊆ rest) :
     parent ⊆ pivot :: rest := by
   intro l hl

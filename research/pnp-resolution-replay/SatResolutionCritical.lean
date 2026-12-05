@@ -118,7 +118,7 @@ theorem mem_goodRows {n i : Nat} {c : PositiveClause} :
   classical
   simp [goodRows, pigeons, Nat.lt_succ_iff]
 
-private theorem rows_partition (n : Nat) (c : PositiveClause) :
+theorem rows_partition (n : Nat) (c : PositiveClause) :
     (badRows n c).length + (goodRows n c).length = n + 1 := by
   classical
   have count (xs : List Nat) :
@@ -140,7 +140,7 @@ private theorem picked_spec {n i : Nat} {c : PositiveClause} (bad : Bad n c i) :
   classical
   simpa [picked, bad] using bad.choose_spec
 
-private theorem allEdges {n : Nat} {c : PositiveClause} (bs : List Nat)
+theorem allEdges {n : Nat} {c : PositiveClause} (bs : List Nat)
     (badOnly : bs ⊆ badRows n c) (unique : bs.Nodup) :
     ∃ edges : List Edge, edges.Nodup ∧ edges ⊆ c ∧
       edges.length = bs.length * (goodRows n c).length ∧
@@ -261,7 +261,7 @@ theorem expand_correct {n i : Nat} {place : Nat → Nat} (hn : 0 < n)
     obtain ⟨e, edge, hh, filled⟩ := (expandLiteral_correct hn critical l).mpr trueLit
     exact ⟨e, List.mem_flatMap.mpr ⟨l, hl, edge⟩, hh, filled⟩
 
-private theorem resolutionSound {n : Nat} {place : Nat → Nat} {p q : Clause} {v : Nat} :
+theorem resolutionSound {n : Nat} {place : Nat → Nat} {p q : Clause} {v : Nat} :
     ClauseTrue n place p → ClauseTrue n place q → ClauseTrue n place (resolvent v p q) := by
   classical
   intro ⟨l, hl, trueL⟩ ⟨r, hr, trueR⟩

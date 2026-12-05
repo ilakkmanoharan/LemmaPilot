@@ -525,3 +525,54 @@ and memory operations rather than verifying an executable bit machine.
 prove a simulation for the three stages, and extend the benchmark to
 UNSAT instances with controlled density and independent variation of
 separator size and branching depth.
+
+### Bit-machine simulations and UNSAT benchmarks
+
+**Result.** [SatBitMachine.lean](SatBitMachine.lean) defines an executable
+read/write/stop transition machine with a read-only input stream and a
+reverse output tape. Lean verifies three simulations:
+- The tagged numeral reader emits the correct binary digits and stops at
+  the correct input suffix, within `2*inputBits+2` transitions.
+- Exact bit comparison, including EOF, takes at most
+  `expectedBits+2` transitions. The staged decoder uses it for canonical
+  packet checks, and the checker uses it for identifier membership and
+  exact clause comparison in permutation checking.
+- Lookup in a supplied read-only trie agrees with the trie
+  specification within `keyBits+2` transitions.
+
+The staged decoder, checker and table functions use these machine
+operations and Lean proves that `stagedRun` returns exactly the same
+`Option Bool` as the existing encoded solver on every input. A sequence
+of m dispatched calls of width at most n reserves at most `m*(2*n+2)`
+transitions. This theorem counts primitive dispatches given a call list.
+
+The native benchmark compares scan, trie, and staged execution on
+16 cases, eight SAT and eight UNSAT, with varying separator sizes and
+table densities. The UNSAT instances place opposite units in adjacent
+bags sharing that variable. The times include decoding, validation and
+solving, and each value is the median of three native runs.
+
+| Bag | Edge separators | Density | Decision | Scan (ms) | Trie (ms) | Staged (ms) |
+| ---: | --- | --- | --- | ---: | ---: | ---: |
+| 12 | 8–11 | dense | SAT | 587.214 | 19.373 | 28.628 |
+| 12 | 8–11 | dense | UNSAT | 281.594 | 14.637 | 20.963 |
+| 12 | 8–11 | sparse | SAT | 2.710 | 2.351 | 3.427 |
+| 12 | 8–11 | sparse | UNSAT | 2.467 | 2.315 | 3.380 |
+
+See [raw results](bit-machine-benchmark.csv) and the
+[generator](BenchmarkBitMachine.lean). Reproduce with
+`./benchmark-bit-machine.sh /path/to/lean /path/to/leanc`.
+
+**Boundary.** Parsing control, numeral interpretation, certificate
+traversals, table enumeration, trie insertion, and memory allocation
+and addressing still use host Lean operations. Trie lookup assumes its
+read-only node references are already available. The equality theorem
+connects the staged solver's answers to the encoded solver, while the
+transition theorems bound the individual machine primitives. An
+end-to-end machine execution within the preceding bit-cost ledger has
+not yet been proved.
+
+**Plan.** Put the remaining parser stack, tree traversals and trie
+allocation in an explicit memory model. Extract the whole execution
+trace and charge its address and allocation operations against the
+combined bound.

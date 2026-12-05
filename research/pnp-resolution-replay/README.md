@@ -407,3 +407,40 @@ path through all 12 vertices. A sign-preserving variable renaming
 and ordinary permutations of clauses and literals identify the
 two residuals. The vertex permutation moves all 12 vertices
 and its one-sided root-edge defect is just two.
+
+## Robust asymmetry and actual residual embeddings
+
+`SatTseitinRobustAlignment.supportFromResidual` combines the one-sided
+defect bound with a robust asymmetry constant gamma: every permutation
+loses at least gamma original edges per moved vertex. After k deletions
+and with at most m exterior edges, an extending permutation moves at
+most s = floor((k+m)/gamma) vertices. Its restriction to a visible
+residual on u vertices moves at most s vertices as well.
+
+If s < u and the residual is connected, a fixed moved support of size
+j has an anchored order. Each step takes an edge from a vertex with
+known image to an as-yet unmapped vertex. In a host of maximum degree
+d, there are at most d choices at each step, regardless of how the
+alignment might extend outside the residual. Lean checks the order
+under the connected cut condition, the enumeration of embeddings, and
+the resulting bound W = sum_{j<=s} binomial(u,j)*d^j (implemented by its
+weighted Pascal recurrence). The overcount includes noninjective maps
+and maps that fail additional residual adjacency or charge checks.
+
+The aligned deletion bound becomes W * 2^m. If W <= 2^a and the
+cycle-space allowance is 2^q, the previous history argument certifies
+at least 2^(floor(k/3)-a-m-q) canonical keys when the combined loss fits
+the budget. We do not establish a graph family or parameter regime that
+forces a linear positive exponent uniformly for all splitters.
+
+Robustly self-ordered expander constructions are known. For the
+undirected one-sided convention here, the usual symmetric-difference
+defect is twice the one-sided defect. See
+https://doi.org/10.4230/LIPIcs.CCC.2021.12.
+
+For degree three and gamma at most three, Lean also verifies a limit
+of this particular estimate. In the proper-support regime W is at
+least 2^floor(k/3), even before adding the exterior-mask and cycle-space
+allowances. The estimate alone therefore gives no positive exponent
+in this regime. This is a statement about the upper estimate, not a
+lower bound on the number of actual alignments.

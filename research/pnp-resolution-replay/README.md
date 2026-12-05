@@ -325,3 +325,30 @@ six-cycle produce identical CNFs after unit propagation. The independent
 script `girth_fixture.py` (NetworkX 3.2+ and NumPy) checks girth six,
 root asymmetry and connectedness of the surviving residual.
 These results leave the adaptive renaming-cache lower bound open.
+
+## Expansion and the surviving odd component
+
+`SatTseitinExpansion.giantExists` checks the expansion argument using
+component sizes and original boundary counts. After at most k edge
+deletions with 2k < h n, at least one component has more than half
+the vertices. The complement has size at most k/h when h > 0.
+`keepOddAcrossBridge` checks that a bridge choice can keep the chosen
+side odd and the other side even. A nonbridge preserves the total odd
+charge for both values.
+
+For a connected 3-edge-connected input, record all components of the
+edge-deletion graph, leaving detached even components untouched.
+A bridge removal increases the component count by one. Once there is
+more than one component, each original component cut has at least
+three edges and the total cut size is at most 2k. With b bridge cuts
+and f nonbridge decisions, these counts imply k = b + f <= 3f,
+including the case b = 0. Degree-one propagations are bridge cuts.
+
+`exponentialHistoriesFromPartitions` verifies at least
+2^floor(k/3) surviving histories in the resulting odd-component prefix,
+given the graph accounting for every retained history. This counts
+histories before memoization. With one bucket per canonical key, if
+each bucket contains at most 2^s histories, `exponentAfterMerging`
+gives at least 2^(floor(k/3)-s) keys for s <= floor(k/3).
+No sufficiently small uniform multiplicity bound is established for
+adaptive decomposition and sign-preserving renaming.

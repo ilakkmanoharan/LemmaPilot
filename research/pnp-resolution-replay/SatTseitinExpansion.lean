@@ -9,9 +9,9 @@ abbrev Part := Nat × Nat
 def vertices (parts : List Part) : Nat := (parts.map Prod.fst).sum
 def boundaries (parts : List Part) : Nat := (parts.map Prod.snd).sum
 
-private theorem expansionSum (h : Nat) (parts : List Part)
-    (each : ∀ p ∈ parts, h * p.1 ≤ p.2) :
-    h * vertices parts ≤ boundaries parts := by
+private theorem expansionSum (numerator denominator : Nat) (parts : List Part)
+    (each : ∀ p ∈ parts, numerator * p.1 ≤ denominator * p.2) :
+    numerator * vertices parts ≤ denominator * boundaries parts := by
   induction parts with
   | nil => simp [vertices, boundaries]
   | cons p ps ih =>
@@ -20,27 +20,28 @@ private theorem expansionSum (h : Nat) (parts : List Part)
     simp only [vertices, boundaries, List.map_cons, List.sum_cons, Nat.mul_add] at *
     omega
 
-/-- Each original boundary edge is charged at its two ends. If the
-deletion budget is too small to pay for a partition into small parts,
-one part still contains strictly more than half the vertices. -/
-theorem giantExists (h n k : Nat) (parts : List Part)
+/-- Each original boundary edge is charged at its two ends. The
+expansion constant is numerator / denominator with positive denominator,
+so this also applies when expansion is less than one. -/
+theorem giantExists (numerator denominator n k : Nat) (parts : List Part)
     (tot : vertices parts = n) (charge : boundaries parts ≤ 2 * k)
-    (expand : ∀ p ∈ parts, 2 * p.1 ≤ n → h * p.1 ≤ p.2)
-    (smallBudget : 2 * k < h * n) :
+    (expand : ∀ p ∈ parts, 2 * p.1 ≤ n → numerator * p.1 ≤ denominator * p.2)
+    (smallBudget : denominator * (2 * k) < numerator * n) :
     ∃ p ∈ parts, n < 2 * p.1 := by
   by_cases existsGiant : ∃ p ∈ parts, n < 2 * p.1
   · exact existsGiant
-  · have sum := expansionSum h parts fun p mem =>
+  · have sum := expansionSum numerator denominator parts fun p mem =>
       expand p mem (Nat.le_of_not_gt fun large => existsGiant ⟨p, mem, large⟩)
     rw [tot] at sum
-    omega
+    exact False.elim (Nat.not_le_of_lt smallBudget
+      (Nat.le_trans sum (Nat.mul_le_mul_left denominator charge)))
 
 /-- Expansion also bounds the number of vertices outside a giant. -/
-theorem outsideBudget {h n k giant boundary : Nat} (large : n < 2 * giant)
-    (expand : 2 * (n - giant) ≤ n → h * (n - giant) ≤ boundary)
+theorem outsideBudget {numerator denominator n k giant boundary : Nat} (large : n < 2 * giant)
+    (expand : 2 * (n - giant) ≤ n → numerator * (n - giant) ≤ denominator * boundary)
     (cutDeleted : boundary ≤ k) :
-    h * (n - giant) ≤ k :=
-  Nat.le_trans (expand (by omega)) cutDeleted
+    numerator * (n - giant) ≤ denominator * k :=
+  Nat.le_trans (expand (by omega)) (Nat.mul_le_mul_left denominator cutDeleted)
 
 /-- Retaining a chosen side of a bridge can preserve odd charge. The
 charge bit of each child is its charge before deletion XOR the edge

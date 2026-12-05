@@ -576,3 +576,44 @@ not yet been proved.
 allocation in an explicit memory model. Extract the whole execution
 trace and charge its address and allocation operations against the
 combined bound.
+
+### Explicit stack and bit-addressed index traces
+
+**Result.** [SatMemoryTrace.lean](SatMemoryTrace.lean) adds an explicit
+grammar stack, a checker worklist, and a sparse bit-addressed RAM
+interface. The grammar stack reads one bit at a time and changes only
+its top frame. Lean proves that the grammar pass accepts every canonical
+encoding, so adding it as a preflight preserves the packet decoder's
+results. The checker worklist replaces recursive tree-node scheduling
+and is equivalent to the original checker. Its visit counter charges
+only the nodes reached before a local check fails.
+
+The RAM model uses the root-to-node key as a trie address. Each child
+has a separate heap. Writing a key allocates its terminal cell
+logically; internal nodes are implicit. Lean proves that interpreting
+all the scheduled writes and reads on each edge returns exactly the
+ordinary trie lookup results. Charging the full address plus two bits
+per operation gives at most `indexedSlots t * (w+2)` across the
+tree, where w bounds the maximum bag size. The scheduled trace
+charges both child queries per candidate even when a local test could
+short-circuit. The memory-backed solver returns exactly the same
+answer as the existing encoded solver.
+
+For grammar steps, checker visits, and RAM reads and writes taken
+together, Lean proves `coveredTrace_le_packetLedger` and the resulting
+`55*(n+1)^(k+4)` bound, including malformed or rejected packets.
+Here grammar and worklist steps are abstract stack units, while a
+RAM event is charged for its bit address.
+
+**Boundary.** This proves a bound on the specified trace, not on all
+machine operations of the solver. The grammar stack is a validating
+preflight rather than a replacement for packet construction. Local
+checker scans and supports, row enumeration, key generation, and an
+implementation of the sparse RAM still execute outside that trace.
+The function-valued heap is a model of random access; its host
+implementation is not treated as a constant-time lookup.
+
+**Plan.** Make the parser stack construct packet cells directly.
+Replace local checker list scans and row/key construction with
+instrumented heap programs, then prove that the sparse address
+interface has an implementation with a charged simulation.

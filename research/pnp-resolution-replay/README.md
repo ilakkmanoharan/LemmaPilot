@@ -149,3 +149,41 @@ The resulting cost is the sum of `k^3 + 5*k^2 + 5*k + 1` over
 `12 * additionCount n + 8*n = 3*n^4 + 14*n^3 + 3*n^2`, as well as a
 quartic upper bound. This is the count for the Cook-style construction
 described in §5.2 of the Grosof–Zhang–Heule paper linked above.
+
+## Neural splitting and exact cache work
+
+`SatNeuralCache.lean` gives an unsatisfiable width-three CNF family with
+two clauses per selector and a four-clause conflict. Before the selectors
+are finished, unit propagation has no effect and the labelled residual
+recovers every selector value already chosen. A completed adaptive
+selector-first exploration must therefore reach at least `2^n` distinct
+residuals. Lean checks that this exceeds every polynomial in the input size,
+and that the search performs at least as many cache probes in the stated
+cache model.
+
+A separate bound applies if a split schedule has `d` stages and each
+stage's residual key is determined by a `w`-bit code. With
+`K = d * 2^w`, the model uses at most `2K+1` probes and
+`(2K+1)(L+KC)` work. Here `L` bounds local non-lookup work per probe,
+including splitting, scoring, propagation, and key construction, and `C`
+bounds an exact key comparison. This gives a polynomial bound when the
+stage count and local costs are polynomial and the code width is logarithmic.
+
+Run `python3 neural_exact_cache.py` for the independent CPU experiment.
+It uses a six-unit neural scorer with structural occurrence features and
+identical exact-cache DPLL search for both policies. One policy learns
+low-probe first splits from measured runs on small labelled examples.
+The selector-first control learns deliberately different priorities. On
+held-out sizes with shuffled variable IDs the measured probe counts are:
+
+| Selectors | Selector-first control | Cost-trained policy |
+| ---: | ---: | ---: |
+| 4 | 63 | 3 |
+| 8 | 1,023 | 3 |
+| 12 | 16,383 | 3 |
+
+The family contains an independent easy conflict, which the cost-trained
+policy finds immediately. The Lean lower bound applies to selector-first
+policies using exact labelled residuals and the stated branching rules.
+The experiment measures one distribution and does not establish a uniform
+bound for arbitrary 3-SAT.

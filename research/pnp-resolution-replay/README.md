@@ -270,3 +270,47 @@ connected, and the residual has no empty clause or unit clause.
 This rules out counting all branch histories as distinct keys from
 root asymmetry alone. An all-policy exponential lower bound remains
 open for this analysis.
+
+### Supplied logarithmic-width decomposition
+
+**Result.** [SatLogWidth.lean](SatLogWidth.lean) implements bottom-up Boolean
+tables for a supplied rooted binary primal tree decomposition. The input
+stores every clause at a bag containing its variables. The tree satisfies
+the local running-intersection conditions in `valid`. A row is keyed by its
+node and the Boolean assignment on that node's bag. `key_sound` proves that
+equal keys have the same subtree extension decision. `table_spec` proves the
+computed table is exact, and `decideSAT_spec` proves that a nonempty root
+table is equivalent to satisfiability. In the soundness direction, child
+witnesses glue because every variable they share occurs in the parent bag.
+Two checked examples exercise a consistent and an inconsistent sibling join.
+
+For maximum bag size `w`, each node generates at most `2^w` rows. Each
+candidate checks its local clauses and scans each already computed child
+table at most once. `slots_le` bounds the total reserved work slots by
+`4 * nodes * 2^(2*w)`. For combined input size `n` and fixed `k`, if
+`nodes <= n+1` and `w <= k * floor(log2(n+1))`, `log_width_work` bounds
+the charged work by `4*c*(n+1)^(2*k+4)`. The model charges each slot at most
+`c*(n+1)^3` bit operations. A linear scan of up to `n` child bag entries,
+each against a linear parent membership scan and log-depth assignment
+lookup, fits this charge even if an identifier comparison costs `O(n)`.
+Local clause scans and row creation fit the same charge. Row closures share
+their tails, and each nonempty enumeration prefix has at most as many
+entries as the final enumeration. The formula uses bag cardinality, which
+is conventional treewidth plus one for a nonempty decomposition.
+
+**Boundary.** Lean proves the solver and the charged list-scan bound for
+inputs already in the valid binary representation. The bit-operation
+charge is an explicit cost model, not a verified Lean compiler or hardware
+runtime theorem. The module does not formalize DIMACS parsing, certificate
+validation, or construction of a decomposition from arbitrary CNF. An
+unrestricted CNF need not have logarithmic primal treewidth.
+
+**Plan.** Implement and verify a checker for supplied bags and clause
+placement. Then compare the list-scan joins with direct indexing by the
+intersection assignment, and compare the resulting exact solver with the
+neural branching baseline on instances with certified narrow
+decompositions.
+
+This is a Lean formalization of the restricted decomposition approach.
+For prior algorithms based on primal, dual, and incidence decompositions,
+see [Samer and Szeider, Algorithms for Propositional Model Counting](https://www.ac.tuwien.ac.at/files/pub/SamerSzeider10.pdf).

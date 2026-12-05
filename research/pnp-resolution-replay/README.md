@@ -416,3 +416,49 @@ do not establish a general speed ordering or an unrestricted SAT bound.
 **Plan.** Formalize the checker's complete cost ledger, then benchmark
 branching tree shapes and independently vary bag size, separator size and
 feasible table density.
+
+### Checker bit-cost bound and branching decompositions
+
+**Result.** [SatCheckerCost.lean](SatCheckerCost.lean) reserves token
+operations for coverage, parent-child overlap, sibling overlap, support
+reconstruction, clause permutation, width and formula reconstruction.
+It checks that a membership scan visits at most one cell per entry plus
+its terminal test. For the permutation check, it proves an upper bound
+on both scans per placed clause while the remaining input cannot grow.
+Each clause comparison has at most the placed clause length plus its
+terminal step. The tree ledger has at most quadratic local cost at each
+node. Lean proves at most `48*(n+1)^3` token operations in the resulting
+ledger when both structural sizes are at most n. For an explicit encoding
+of at most n bits, each token operation is charged at most `c*(n+1)` bit
+operations, giving `48*c*(n+1)^4`. The reserve includes some scans that
+short-circuit on invalid certificates.
+
+The native Lean benchmark uses full binary trees with seven nonempty bags
+and eight empty children. Every branch carries a common separator. Private
+variables enlarge the bags independently. All 14 SAT and UNSAT cases
+matched the expected answer in both solvers, with separators of 4–12 and
+bags of 5–13 variables. Both solver timings include certificate validation.
+The checker column is validation alone. Each figure is the median of
+three runs on one machine.
+
+| Separator | Bag | Case | Checker (ms) | Scan with checker (ms) | Trie with checker (ms) |
+| ---: | ---: | --- | ---: | ---: | ---: |
+| 10 | 12 | SAT | 0.004 | 388.260 | 13.072 |
+| 10 | 12 | UNSAT | 0.004 | 255.248 | 11.628 |
+| 12 | 13 | SAT | 0.004 | 3176.828 | 37.684 |
+| 12 | 13 | UNSAT | 0.004 | 2006.030 | 30.991 |
+
+Reproduce using `./benchmark-branching.sh /path/to/lean /path/to/leanc`.
+See [raw data](branching-checker-benchmark.csv) and the
+[Lean generator](BenchmarkBranchingChecker.lean).
+
+**Boundary.** The formal result bounds the explicitly defined bit-cost
+ledger over a supplied encoding. It does not verify a parser, Lean's native
+compiler, or hardware latency. The branching benchmark uses a single
+common separator and synthetic clauses. The checker and solver results
+remain conditional on being supplied a sufficiently narrow valid
+decomposition for the polynomial SAT claim.
+
+**Plan.** Measure cases with different edge separators and more variable
+table density, then verify encoding and decoding and connect the checker
+and index ledgers to one machine-level cost specification.

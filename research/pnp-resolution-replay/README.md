@@ -248,3 +248,25 @@ have pairwise non-isomorphic residuals. The states and branching choices
 are unrestricted. The hypotheses must hold for the residuals actually
 submitted to the cache after propagation and component decomposition.
 The theorem does not give a family that satisfies them for every splitter.
+
+## Asymmetric Tseitin formulas
+
+`SatTseitinCache.restrictParity` verifies the residual charge update.
+For a fixed set of `k` edges with a leaf-removal order,
+`labelledCharges_count` verifies exactly `2^k` different labelled
+charge vectors across all assignments. This counts assignments on a
+prescribed edge set before quotienting by residual graph isomorphisms.
+It does not assert that a particular splitter will visit those vectors.
+
+Root rigidity does not guarantee injectivity of the cache key.
+`fruchtRigid` checks the explicit cubic Frucht graph by a triangle
+invariant and six color refinements. In its odd-charge parity CNF,
+`fruchtCNFCollision` checks the branches assigning the three edges of
+triangle 0–1–7 all false or all true. In both histories, the three
+unit propagations assign the same spokes false. The remaining CNF is
+identical even with fixed variable names and clause order.
+`fruchtRemainingConnected` checks that the remaining edge support is
+connected, and the residual has no empty clause or unit clause.
+This rules out counting all branch histories as distinct keys from
+root asymmetry alone. An all-policy exponential lower bound remains
+open for this analysis.

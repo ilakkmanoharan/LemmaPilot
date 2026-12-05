@@ -462,3 +462,66 @@ decomposition for the polynomial SAT claim.
 **Plan.** Measure cases with different edge separators and more variable
 table density, then verify encoding and decoding and connect the checker
 and index ledgers to one machine-level cost specification.
+
+### Canonical bit packets and the combined bit-cost bound
+
+**Result.** [SatEncodedCost.lean](SatEncodedCost.lean) implements a canonical
+encoding of a CNF, its binary-tree certificate, and a claimed bag-size cap.
+Numerals use tagged little-endian bits; separate tags frame lists and tree
+nodes. Lean proves that encoding followed by decoding recovers the original
+packet and that every successful decode re-encodes to exactly the input
+bits. Trailing data and truncated numerals are covered by rejection
+examples. Lean also proves that every returned SAT decision is correct
+for the decoded input CNF, using the already-verified certificate checker
+and trie-table equivalence.
+
+Let n be the actual length of the input bit list and fix k. The executable
+caps the accepted bag size at the smaller of the supplied cap and
+`k * floor(log2(n+1))`. The encoded length dominates the charged structural
+sizes and the number of certificate nodes. Lean proves the combined
+bound `55*c*(n+1)^(k+4)` in the explicit bit-cost ledger, with a fixed scale
+c. The component envelopes are `c*(n+1)^3` for decoding and canonical
+re-encoding, `48*c*(n+1)^4` for checking, and
+`6*c*(n+1)^(k+4)` for the trie solver. A malformed packet accrues only the
+codec charge. A decoded packet with an invalid certificate accrues codec
+and checking charges. The codec envelope models bounded-length integer
+arithmetic, sequential input consumption and repeated list copies. The Lean
+theorem verifies the composition of these charges. It does not count
+instructions emitted by the native compiler or verify a Turing-machine
+implementation of the stages.
+
+**Benchmark.** [BenchmarkEncoded.lean](BenchmarkEncoded.lean) constructs
+balanced branching trees whose edges inherit alternate prefixes and
+suffixes of the parent bag, with fresh identifiers for other variables.
+At each shape, a positive wide clause creates dense tables, while
+alternating positive units create sparse tables. The two variants have
+different CNFs and packet lengths. Within a case, scan and trie receive
+identical bit packets. All eight SAT cases matched the generated witness
+condition (the all-true assignment satisfies every clause) and both solver
+results. The totals include decoding, certificate validation and solving.
+Each reported time is the native Lean median of three runs on one machine.
+Retained rows are summed across seven nonempty bags and counted separately
+from timing.
+
+| Bag | Edge separators | Table density | Retained / candidate rows | Decode (ms) | Scan total (ms) | Trie total (ms) |
+| ---: | --- | --- | --- | ---: | ---: | ---: |
+| 8 | 2–6 | dense | 1,785 / 1,792 | 0.059 | 1.464 | 0.553 |
+| 8 | 2–6 | sparse | 112 / 1,792 | 0.040 | 0.202 | 0.196 |
+| 12 | 2–10 | dense | 28,665 / 28,672 | 0.086 | 227.313 | 12.718 |
+| 12 | 2–10 | sparse | 448 / 28,672 | 0.065 | 2.578 | 2.301 |
+| 12 | 8–11 | dense | 28,665 / 28,672 | 0.081 | 549.203 | 18.887 |
+| 12 | 8–11 | sparse | 260 / 28,672 | 0.059 | 2.752 | 2.402 |
+
+See [raw results](encoded-benchmark.csv). Reproduce with
+`./benchmark-encoded.sh /path/to/lean /path/to/leanc`.
+
+**Boundary.** The bound depends on a supplied narrow valid decomposition
+for a SAT decision. The benchmark uses SAT instances with structured
+positive clauses, and the timing comparisons are specific to this corpus.
+The bit-cost ledger abstracts the implementation of arithmetic, addressing
+and memory operations rather than verifying an executable bit machine.
+
+**Plan.** Refine the ledger to an explicit instrumented bit-machine model,
+prove a simulation for the three stages, and extend the benchmark to
+UNSAT instances with controlled density and independent variation of
+separator size and branching depth.

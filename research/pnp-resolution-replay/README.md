@@ -36,3 +36,18 @@ only Lean's bundled Std library. The printed axiom dependencies are
 - `SatResolutionSlice.lean` trims guards, bounds the output, and removes weakening.
 - `SatResolutionParameters.lean` gives exact line counts for a smaller unit-propagation family.
 - `SatResolutionPigeonhole.lean` formalizes the unary encoding and the lower-bound transfer.
+
+## Mechanizing the source lower bound
+
+`SatResolutionCritical.lean` implements the critical-assignment method from
+Beame and Pitassi's [Simplified and Improved Resolution Lower Bounds](https://homes.cs.washington.edu/~beame/papers/focsclause.pdf).
+It checks monotone expansion, the bad-pigeon subadditivity inequality, and the
+width bottleneck for arbitrary DAG resolution. The width counts distinct
+positive edges. The file also checks a greedy restriction's clause-count
+decrease by double counting, and preservation of clause truth under a single
+fixed pigeon–hole pair.
+
+The remaining step is to relabel each surviving grid, preserve the whole
+inference trace across iterated restrictions, and combine the resulting count
+with the width bottleneck. The superpolynomial replay theorem still takes its
+explicit source premise.

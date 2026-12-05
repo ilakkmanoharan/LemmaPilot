@@ -1,0 +1,412 @@
+--- a/CookLevin.lean
++++ b/CookLevin.lean
+@@ -286,7 +286,11 @@
+ 
+ /-- Work stacks: the input stack, a stash for the formula, and two stacks for the assignment. -/
+ inductive W | inp | F | A | B
+-  deriving DecidableEq, Fintype
++  deriving DecidableEq
++
++instance : Fintype W where
++  elems := {W.inp, W.F, W.A, W.B}
++  complete w := by cases w <;> simp
+ 
+ /-- Work alphabet = the pair alphabet `Bool ⊕ Option Bool` (`inr none` is the separator `#`).
+ Formula and assignment bits are stored as `inl b`. -/
+@@ -754,7 +758,7 @@
+ /-- The verifier decides `check` on `w # y` in polynomial time. -/
+ noncomputable def verifier :
+     TM2ComputableInPolyTime (pair_encoding (fin_encoding_string Bool) (fin_encoding_string Bool)).encode
+-      Computability.finEncodingBoolBool.encode (fun p => check p.1 p.2) where
++      Millennium.legacyFinEncodingBoolBool.encode (fun p => check p.1 p.2) where
+   tm := tm
+   inputAlphabet := Equiv.refl G
+   outputAlphabet := Equiv.refl Bool
+--- a/D3Fam.lean
++++ b/D3Fam.lean
+@@ -18,6 +18,8 @@
+ `wa : ℕ → ℕ → ℕ → ℕ` (situation `i` ↦ label/state code, next code, window symbol codes), all
+ symbolic. `T` and `H` (time and height bounds) are runtime inputs, given in unary.
+ -/
++
++set_option backward.isDefEq.respectTransparency false
+ 
+ namespace PvsNP.D3Fam
+ 
+--- a/D3OneHot.lean
++++ b/D3OneHot.lean
+@@ -1,4 +1,6 @@
+ import D3Fam
++
++set_option backward.isDefEq.respectTransparency false
+ 
+ /-!
+ # D3 measurement, second family: cell one-hot, with runtime inner loops (EXPLORATORY)
+--- a/D3Shift.lean
++++ b/D3Shift.lean
+@@ -1,4 +1,6 @@
+ import D3OneHot
++
++set_option backward.isDefEq.respectTransparency false
+ 
+ /-!
+ # D3 measurement, third family: cell shifts (the top-indexed shift model) (EXPLORATORY)
+--- a/Sit.lean
++++ b/Sit.lean
+@@ -1,4 +1,6 @@
+ import D3Shift
++
++set_option backward.isDefEq.respectTransparency false
+ 
+ /-!
+ # Block B: situation tables of a real `FinTM2` (B2, B3) and their agreement with `TM2.step` (B1)
+--- a/D3Acc.lean
++++ b/D3Acc.lean
+@@ -1,4 +1,6 @@
+ import Sit
++
++set_option backward.isDefEq.respectTransparency false
+ 
+ /-!
+ # D3 generator for the accept family (row `T`)
+--- a/D3Init.lean
++++ b/D3Init.lean
+@@ -1,4 +1,6 @@
+ import Sit
++
++set_option backward.isDefEq.respectTransparency false
+ 
+ /-!
+ # D3 generator for the init family (row 0)
+--- a/Emb.lean
++++ b/Emb.lean
+@@ -1,5 +1,7 @@
+ import Prog
+ 
++set_option backward.isDefEq.respectTransparency false
++
+ /-!
+ # Stack embedding: running a sub-machine inside a host machine (assembly, block D)
+ 
+--- a/Asm.lean
++++ b/Asm.lean
+@@ -2,6 +2,8 @@
+ import D3Acc
+ import Emb
+ 
++set_option backward.isDefEq.respectTransparency false
++
+ /-!
+ # Assembly (block D): the five generators as sub-machines of one host
+ 
+@@ -168,27 +170,23 @@
+ theorem agree_U {F : D3Fam.CK → ℕ} {o : List Bool} (ho : S .out = o)
+     (hc : ∀ x, S (.up x) = cnt () (F x)) : Agree (embU g) (D3Fam.st F o) S := by
+   intro k; cases k <;> simp [embU, eU, ho, hc]
+-  exact (List.map_id _).symm
+ 
+ theorem agree_S {F : D3Fam.CK → ℕ} {o : List Bool} (ho : S .out = o)
+     (hc : ∀ x, S (.sd x) = cnt () (F x)) : Agree (embS g) (D3Fam.st F o) S := by
+   intro k; cases k <;> simp [embS, eS, ho, hc]
+-  exact (List.map_id _).symm
+ 
+ theorem agree_H {F : D3SH.CK → ℕ} {o : List Bool} (ho : S .out = o)
+     (hc : ∀ x, S (.sh x) = cnt () (F x)) : Agree (embH g) (D3OH.st F o) S := by
+   intro k; cases k <;> simp [embH, eH, ho, hc]
+-  exact (List.map_id _).symm
+ 
+ theorem agree_A {F : D3Acc.CK → ℕ} {o : List Bool} (ho : S .out = o)
+     (hc : ∀ x, S (.ac x) = cnt () (F x)) : Agree (embA g) (D3OH.st F o) S := by
+   intro k; cases k <;> simp [embA, eA, ho, hc]
+-  exact (List.map_id _).symm
+ 
+ theorem agree_I {F : D3Init.CK → ℕ} {o : List Bool} {xs : List (Fin g)} (ho : S .out = o)
+     (hi : S .inp = xs) (hc : ∀ x, S (.ini x) = cnt () (F x)) :
+     Agree (embI g) (emb (D3OH.st F o) xs) S := by
+-  intro k; rcases k with (_ | x) | _ <;> simp [embI, eI, ho, hi, hc] <;> exact (List.map_id _).symm
++  intro k; rcases k with (_ | x) | _ <;> simp [embI, eI, ho, hi, hc]
+ 
+ end AgreeLemmas
+ 
+--- a/Pre.lean
++++ b/Pre.lean
+@@ -1,4 +1,6 @@
+ import Asm
++set_option backward.isDefEq.respectTransparency false
++
+ 
+ /-!
+ # D2: the precomputation, composed with the assembled generator (block D)
+--- a/Pkg.lean
++++ b/Pkg.lean
+@@ -1,4 +1,6 @@
+ import Pre
++set_option backward.isDefEq.respectTransparency false
++
+ 
+ /-!
+ # Block A, items 3–4: halting cleanup and packaging
+@@ -474,9 +476,9 @@
+ 
+ section Ver
+ 
+-variable {β Γ₁ : Type} [Fintype Γ₁] {eb : FinEncoding β} {fv : β × List Γ₁ → Bool}
++variable {β Γ₁ : Type} [Fintype Γ₁] {eb : LegacyFinEncoding β} {fv : β × List Γ₁ → Bool}
+   (V : TM2ComputableInPolyTime (pair_encoding eb (fin_encoding_string Γ₁)).encode
+-    finEncodingBoolBool.encode fv)
++    legacyFinEncodingBoolBool.encode fv)
+ 
+ /-- Accept symbol: the verifier's output symbol for `true`. -/
+ def vacc : V.tm.Γ V.tm.k₁ := V.outputAlphabet.symm true
+@@ -484,9 +486,9 @@
+ noncomputable def vE : Enc V.tm := encX V.tm (vacc V)
+ 
+ /-- Raw input alphabet size of `eb`. -/
+-def vr (eb : FinEncoding β) : ℕ := @Fintype.card eb.Γ eb.ΓFin
++def vr (eb : LegacyFinEncoding β) : ℕ := @Fintype.card eb.Γ eb.ΓFin
+ 
+-noncomputable def veqv (eb : FinEncoding β) : Fin (vr eb) ≃ eb.Γ :=
++noncomputable def veqv (eb : LegacyFinEncoding β) : Fin (vr eb) ≃ eb.Γ :=
+   (@Fintype.equivFin eb.Γ eb.ΓFin).symm
+ 
+ /-- Input symbol `i` of `w`, as the verifier sees it (left-tagged). -/
+@@ -520,7 +522,6 @@
+   rw [List.map_map]
+   refine List.map_congr_left fun g _ => ?_
+   simp [vι, veqv]
+-  rfl
+ 
+ /-- Determinism link: from row `T` on, the verifier's run on `(a, y)` is its output. -/
+ theorem v_run (a : β) (y : List Γ₁) {T : ℕ}
+@@ -561,7 +562,6 @@
+     intro y hy
+     rw [hs, v_run V a y (hT y hy), accepts_haltList]
+     simp [vacc]
+-    exact Iff.rfl
+   constructor
+   · rintro ⟨y, hy, hR⟩
+     rw [← hn] at hy
+@@ -582,7 +582,7 @@
+ 
+ /-! ## [HARD] NP-hardness of `SAT` -/
+ 
+-theorem sat_np_hard {β : Type} (eb : FinEncoding β) (L' : Language β)
++theorem sat_np_hard {β : Type} (eb : LegacyFinEncoding β) (L' : Language β)
+     (hL : InNondeterministicPolynomialTime eb L') :
+     PolynomialTimeReducible eb (fin_encoding_string Bool) L' SAT := by
+   obtain ⟨Γ₁, hΓ, R, k, ⟨fv, V, hfv⟩, hLR⟩ := hL
+@@ -601,3 +601,5 @@
+   ⟨sat_in_np, fun eb L' hL => CL.sat_np_hard eb L' hL⟩
+ 
+ end PvsNP
++
++#print axioms PvsNP.cook_levin
+--- a/Problems/PVersusNP/Millennium.lean
++++ b/Problems/PVersusNP/Millennium.lean
+@@ -58,13 +58,27 @@
+ 
+ namespace Millennium
+ 
++/-- Compatibility bundle for the finite encoding API in Lean 4.31. -/
++structure LegacyFinEncoding (α : Type) where
++  Γ : Type
++  encode : α → List Γ
++  decode : List Γ → Option α
++  decode_encode : ∀ a, decode (encode a) = some a
++  ΓFin : Fintype Γ
++
++attribute [instance] LegacyFinEncoding.ΓFin
++
++def legacyFinEncodingBoolBool : LegacyFinEncoding Bool :=
++  ⟨Bool, fun b => [b], fun l => l.head?, by intro b; rfl, inferInstance⟩
++
++
+ open _root_.Turing
+ open Computability
+ 
+ /--
+   A language (decision problem) is a predicate on strings.
+   We treat this as a predicate on some input type `α`, together with a choice
+-  of finite encoding `ea : FinEncoding α` that plays the role of the input alphabet.
++  of finite encoding `ea : LegacyFinEncoding α` that plays the role of the input alphabet.
+ 
+   In computational complexity theory, decision problems are typically
+   formulated as languages - sets of strings that satisfy a certain property.
+@@ -89,18 +103,18 @@
+   - Linear programming
+   - 2-SAT (2-variable per clause satisfiability)
+ -/
+-def InPolynomialTime {α : Type} (ea : FinEncoding α) (L : Language α) : Prop :=
+-  ∃ (f : α → Bool) (_comp : TM2ComputableInPolyTime ea.encode finEncodingBoolBool.encode f),
++def InPolynomialTime {α : Type} (ea : LegacyFinEncoding α) (L : Language α) : Prop :=
++  ∃ (f : α → Bool) (_comp : TM2ComputableInPolyTime ea.encode legacyFinEncodingBoolBool.encode f),
+     ∀ a, L a ↔ f a = true
+ 
+ /-! ## Pair encodings with an explicit separator -/
+ 
+ /-- Alphabet for Cook-style pair strings: left symbols, one separator, and right symbols. -/
+-@[reducible] private def pair_symbol {α β : Type} (ea : FinEncoding α) (eb : FinEncoding β) : Type :=
++@[reducible] private def pair_symbol {α β : Type} (ea : LegacyFinEncoding α) (eb : LegacyFinEncoding β) : Type :=
+   Sum ea.Γ (Option eb.Γ)
+ 
+ /-- Parse the right side of a `w#y` encoding, accepting only right-tagged symbols. -/
+-private def parse_pair_right {α β : Type} {ea : FinEncoding α} {eb : FinEncoding β} :
++private def parse_pair_right {α β : Type} {ea : LegacyFinEncoding α} {eb : LegacyFinEncoding β} :
+     List (pair_symbol ea eb) → Option (List eb.Γ)
+   | [] => some []
+   | Sum.inr (some b) :: rest =>
+@@ -110,7 +124,7 @@
+   | _ => none
+ 
+ /-- Parse a full canonical pair string into its left and right symbol blocks. -/
+-private def parse_pair {α β : Type} {ea : FinEncoding α} {eb : FinEncoding β} :
++private def parse_pair {α β : Type} {ea : LegacyFinEncoding α} {eb : LegacyFinEncoding β} :
+     List (pair_symbol ea eb) → Option (List ea.Γ × List eb.Γ)
+   | [] => none
+   | Sum.inl a :: rest =>
+@@ -124,7 +138,7 @@
+   | Sum.inr (some _) :: _ => none
+ 
+ /-- Parsing an encoded right block returns the original right-symbol list. -/
+-private theorem parse_pair_right_encode {α β : Type} {ea : FinEncoding α} {eb : FinEncoding β}
++private theorem parse_pair_right_encode {α β : Type} {ea : LegacyFinEncoding α} {eb : LegacyFinEncoding β}
+     (l : List eb.Γ) :
+     parse_pair_right (ea := ea) (eb := eb) (l.map (fun b => Sum.inr (some b))) = some l := by
+   induction l with
+@@ -132,7 +146,7 @@
+   | cons b t ih => simp [parse_pair_right, ih]
+ 
+ /-- Parsing a canonical `left#right` symbol list returns both component symbol lists. -/
+-private theorem parse_pair_encode {α β : Type} {ea : FinEncoding α} {eb : FinEncoding β}
++private theorem parse_pair_encode {α β : Type} {ea : LegacyFinEncoding α} {eb : LegacyFinEncoding β}
+     (l : List ea.Γ) (r : List eb.Γ) :
+     parse_pair (ea := ea) (eb := eb)
+       (l.map Sum.inl ++ Sum.inr none :: r.map (fun b => Sum.inr (some b))) = some (l, r) := by
+@@ -155,7 +169,7 @@
+   This encoding is crucial for defining verification in NP problems
+   where we need to handle both the input and its certificate.
+ -/
+-def pair_encoding {α β : Type} (ea : FinEncoding α) (eb : FinEncoding β) : FinEncoding (α × β) :=
++def pair_encoding {α β : Type} (ea : LegacyFinEncoding α) (eb : LegacyFinEncoding β) : LegacyFinEncoding (α × β) :=
+   { Γ := pair_symbol ea eb,
+ 
+     encode := λ p =>
+@@ -177,7 +191,7 @@
+   }
+ 
+ /-- Canonical pair encodings have the Cook form `w#y`. -/
+-theorem pair_encoding.encode_eq {α β : Type} (ea : FinEncoding α) (eb : FinEncoding β)
++theorem pair_encoding.encode_eq {α β : Type} (ea : LegacyFinEncoding α) (eb : LegacyFinEncoding β)
+     (p : α × β) :
+     (pair_encoding ea eb).encode p =
+       (ea.encode p.1).map Sum.inl ++
+@@ -185,7 +199,7 @@
+   rfl
+ 
+ /-- Length of the canonical `w#y` encoding. -/
+-theorem pair_encoding.length_eq {α β : Type} (ea : FinEncoding α) (eb : FinEncoding β)
++theorem pair_encoding.length_eq {α β : Type} (ea : LegacyFinEncoding α) (eb : LegacyFinEncoding β)
+     (p : α × β) :
+     ((pair_encoding ea eb).encode p).length =
+       (ea.encode p.1).length + 1 + (eb.encode p.2).length := by
+@@ -201,7 +215,7 @@
+ `L₁ ≤ₘ L₂` if there exists a (total) computable function `f` such that
+ `x ∈ L₁ ↔ f x ∈ L₂`.
+ -/
+-def ManyOneReducible {α β : Type} (ea : FinEncoding α) (eb : FinEncoding β)
++def ManyOneReducible {α β : Type} (ea : LegacyFinEncoding α) (eb : LegacyFinEncoding β)
+     (L₁ : Language α) (L₂ : Language β) : Prop :=
+   ∃ (f : α → β) (_comp : TM2Computable ea.encode eb.encode f),
+     ∀ a, L₁ a ↔ L₂ (f a)
+@@ -214,7 +228,7 @@
+ `NP` and of computably enumerable languages: certificates are *all* finite strings over a finite
+ alphabet, exactly as in Cook's write-up, and not elements of an arbitrary encoded type.
+ -/
+-def fin_encoding_string (alphabet : Type) [Fintype alphabet] : FinEncoding (List alphabet) :=
++def fin_encoding_string (alphabet : Type) [Fintype alphabet] : LegacyFinEncoding (List alphabet) :=
+   { Γ := alphabet
+     encode := id
+     decode := fun l => some l
+@@ -229,10 +243,10 @@
+ A (binary) checking relation `R` is *computable* if membership in the associated language
+ `L_R = { w#y | R(w, y) }` is decidable by a Turing machine (without a time bound).
+ -/
+-def ComputableCheckingRelation {α β : Type} (ea : FinEncoding α) (eb : FinEncoding β)
++def ComputableCheckingRelation {α β : Type} (ea : LegacyFinEncoding α) (eb : LegacyFinEncoding β)
+     (R : α → β → Prop) : Prop :=
+   ∃ (verifier : α × β → Bool)
+-    (_comp : TM2Computable (pair_encoding ea eb).encode finEncodingBoolBool.encode verifier),
++    (_comp : TM2Computable (pair_encoding ea eb).encode legacyFinEncodingBoolBool.encode verifier),
+     ∀ a b, R a b ↔ verifier (a, b) = true
+ 
+ /--
+@@ -244,7 +258,7 @@
+ `x # y`.  Quantifying over an arbitrary encoded certificate type instead would let the
+ certificate type itself carry the membership information and make every language c.e.
+ -/
+-def ComputablyEnumerable {α : Type} (ea : FinEncoding α) (L : Language α) : Prop :=
++def ComputablyEnumerable {α : Type} (ea : LegacyFinEncoding α) (L : Language α) : Prop :=
+   ∃ (Γ₁ : Type) (_ : Fintype Γ₁) (R : α → List Γ₁ → Prop),
+     ComputableCheckingRelation ea (fin_encoding_string Γ₁) R ∧
+       ∀ a, L a ↔ ∃ y : List Γ₁, R a y
+@@ -253,9 +267,9 @@
+ c.e.-completeness (Cook, Definition 2): `L` is c.e.-complete if `L` is c.e. and every c.e.
+ language many-one reduces to `L`.
+ -/
+-def ComputablyEnumerableComplete {α : Type} (ea : FinEncoding α) (L : Language α) : Prop :=
++def ComputablyEnumerableComplete {α : Type} (ea : LegacyFinEncoding α) (L : Language α) : Prop :=
+   ComputablyEnumerable ea L ∧
+-    ∀ {β : Type} (eb : FinEncoding β) (L' : Language β),
++    ∀ {β : Type} (eb : LegacyFinEncoding β) (L' : Language β),
+       ComputablyEnumerable eb L' → ManyOneReducible eb ea L' L
+ 
+ /--
+@@ -266,7 +280,7 @@
+ left-tagged encoding of `w`, followed by a distinguished separator symbol, followed by the
+ right-tagged encoding of `y`.
+ -/
+-def PolynomialTimeCheckingRelation {α β : Type} (ea : FinEncoding α) (eb : FinEncoding β)
++def PolynomialTimeCheckingRelation {α β : Type} (ea : LegacyFinEncoding α) (eb : LegacyFinEncoding β)
+     (R : α → β → Prop) : Prop :=
+   InPolynomialTime (pair_encoding ea eb) (fun p => R p.1 p.2)
+ 
+@@ -283,7 +297,7 @@
+ definition.  (An earlier version quantified over an arbitrary encoded certificate type `β`; that
+ let the type `β` itself encode membership in `L` and put every language into `NP`.)
+ -/
+-def InNondeterministicPolynomialTime {α : Type} (ea : FinEncoding α) (L : Language α) : Prop :=
++def InNondeterministicPolynomialTime {α : Type} (ea : LegacyFinEncoding α) (L : Language α) : Prop :=
+   ∃ (Γ₁ : Type) (_ : Fintype Γ₁) (R : α → List Γ₁ → Prop) (k : ℕ),
+     PolynomialTimeCheckingRelation ea (fin_encoding_string Γ₁) R ∧
+       ∀ a, L a ↔ ∃ y : List Γ₁, y.length ≤ (ea.encode a).length ^ k ∧ R a y
+@@ -294,7 +308,7 @@
+ `L₁ ≤ₚ L₂` if there is a polynomial-time computable function `f` such that
+ `x ∈ L₁ ↔ f x ∈ L₂`.
+ -/
+-def PolynomialTimeReducible {α β : Type} (ea : FinEncoding α) (eb : FinEncoding β)
++def PolynomialTimeReducible {α β : Type} (ea : LegacyFinEncoding α) (eb : LegacyFinEncoding β)
+     (L₁ : Language α) (L₂ : Language β) : Prop :=
+   ∃ (f : α → β) (_comp : TM2ComputableInPolyTime ea.encode eb.encode f),
+     ∀ a, L₁ a ↔ L₂ (f a)
+@@ -306,7 +320,7 @@
+ hypothesis.
+ -/
+ def ClayPVersusNP.Support.PolynomialTimeComputableComposition : Prop :=
+-  ∀ {α β γ : Type} {eα : FinEncoding α} {eβ : FinEncoding β} {eγ : FinEncoding γ}
++  ∀ {α β γ : Type} {eα : LegacyFinEncoding α} {eβ : LegacyFinEncoding β} {eγ : LegacyFinEncoding γ}
+     {f : α → β} {g : β → γ},
+     TM2ComputableInPolyTime eα.encode eβ.encode f →
+     TM2ComputableInPolyTime eβ.encode eγ.encode g →
+@@ -328,7 +342,10 @@
+   - Clique problem: Finding a complete subgraph of a given size
+   - Vertex cover: Finding a set of vertices that covers all edges
+ -/
+-def NondeterministicPolynomialTimeComplete {α : Type} (ea : FinEncoding α) (L : Language α) : Prop :=
++def NondeterministicPolynomialTimeComplete {α : Type} (ea : LegacyFinEncoding α) (L : Language α) : Prop :=
+   InNondeterministicPolynomialTime ea L ∧
+-    ∀ {β : Type} (eb : FinEncoding β) (L' : Language β),
++    ∀ {β : Type} (eb : LegacyFinEncoding β) (L' : Language β),
+       InNondeterministicPolynomialTime eb L' → PolynomialTimeReducible eb ea L' L
++
++
++end Millennium

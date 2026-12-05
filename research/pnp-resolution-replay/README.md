@@ -378,3 +378,32 @@ per canonical key and at most 2^q histories per class, the bound is
 class cover and distinct assignment-word accounting. It does not
 bound how many deleted edge sets and embedded residual alignments
 a canonical key can represent for arbitrary adaptive splitting.
+
+## Deleted edge sets and residual alignments
+
+`SatTseitinAlignment.hiddenEncodingSound` shows that a labelled
+surviving component determines all deletion bits on edges touching it:
+internal edges are read from the residual and crossing edges must have
+been deleted. With u exterior vertices in a maximum-degree-d graph,
+at most m = floor(d*u/2) bits are left. Expansion bounds u by k/h
+after k deletions while a majority component survives.
+
+Fix a reference labelled residual. When a residual graph alignment
+extends to a vertex permutation, every surviving edge in that
+reference component maps to an original edge. The one-sided defect
+(the number of original edges mapped to nonedges) is at most k+m.
+If A_D bounds the number of permutations of defect at most D,
+one chosen alignment and its exterior deletion bits give at most
+A_(k+m) * 2^m structural classes. The Lean product bound assumes
+an enumeration of allowed alignments and an injective encoding.
+A useful uniform bound on A_(k+m), or on the actual residual
+alignments represented by that enumeration, is still needed.
+
+The Frucht graph has trivial automorphism group, but the two
+histories in `fruchtSameCanonicalResidual` start with opposite bits
+on edge (0,1) and delete different three-edge sets. There are no
+intermediate units or empty clauses. Each residual has a spanning
+path through all 12 vertices. A sign-preserving variable renaming
+and ordinary permutations of clauses and literals identify the
+two residuals. The vertex permutation moves all 12 vertices
+and its one-sided root-edge defect is just two.

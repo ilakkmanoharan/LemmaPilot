@@ -76,7 +76,7 @@ def chargeFor {V : Type} [DecidableEq V] (selected other : List (Edge V))
   chargeAfter charge
     (selected.zip (List.ofFn bits.1) ++ other.zip (List.ofFn bits.2))
 
-private theorem assignmentsComplete {n : Nat} (f : Fin n → Bool) :
+theorem assignmentsComplete {n : Nat} (f : Fin n → Bool) :
     f ∈ SatResolutionDag.GuardFamily.assignments n := by
   induction n with
   | zero =>

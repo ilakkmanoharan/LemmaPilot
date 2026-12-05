@@ -1,0 +1,362 @@
+[
+  {
+    "family": "equality-ring",
+    "size": 8,
+    "sat": true,
+    "clauses": 16,
+    "bag_size": 3,
+    "scan": {
+      "rows": 56,
+      "comparisons": 47,
+      "inserts": 0,
+      "lookups": 0,
+      "median_us": 55.7
+    },
+    "index": {
+      "rows": 56,
+      "comparisons": 0,
+      "inserts": 15,
+      "lookups": 28,
+      "median_us": 48.9
+    },
+    "neural": {
+      "probes": 2,
+      "key_literals": 32,
+      "hits": 0,
+      "misses": 2,
+      "units": 7,
+      "splits": 1,
+      "median_us": 80.6
+    }
+  },
+  {
+    "family": "xor-chain",
+    "size": 8,
+    "sat": true,
+    "clauses": 32,
+    "bag_size": 3,
+    "scan": {
+      "rows": 64,
+      "comparisons": 60,
+      "inserts": 0,
+      "lookups": 0,
+      "median_us": 85.5
+    },
+    "index": {
+      "rows": 64,
+      "comparisons": 0,
+      "inserts": 29,
+      "lookups": 32,
+      "median_us": 79.8
+    },
+    "neural": {
+      "probes": 10,
+      "key_literals": 464,
+      "hits": 0,
+      "misses": 10,
+      "units": 8,
+      "splits": 9,
+      "median_us": 947.9
+    }
+  },
+  {
+    "family": "equality-ring",
+    "size": 8,
+    "sat": false,
+    "clauses": 16,
+    "bag_size": 3,
+    "scan": {
+      "rows": 56,
+      "comparisons": 48,
+      "inserts": 0,
+      "lookups": 0,
+      "median_us": 55.2
+    },
+    "index": {
+      "rows": 56,
+      "comparisons": 0,
+      "inserts": 15,
+      "lookups": 28,
+      "median_us": 49.0
+    },
+    "neural": {
+      "probes": 3,
+      "key_literals": 32,
+      "hits": 1,
+      "misses": 2,
+      "units": 14,
+      "splits": 1,
+      "median_us": 90.2
+    }
+  },
+  {
+    "family": "xor-chain",
+    "size": 8,
+    "sat": false,
+    "clauses": 36,
+    "bag_size": 3,
+    "scan": {
+      "rows": 64,
+      "comparisons": 28,
+      "inserts": 0,
+      "lookups": 0,
+      "median_us": 78.9
+    },
+    "index": {
+      "rows": 64,
+      "comparisons": 0,
+      "inserts": 17,
+      "lookups": 28,
+      "median_us": 78.8
+    },
+    "neural": {
+      "probes": 17,
+      "key_literals": 1188,
+      "hits": 8,
+      "misses": 9,
+      "units": 14,
+      "splits": 8,
+      "median_us": 1662.8
+    }
+  },
+  {
+    "family": "equality-ring",
+    "size": 24,
+    "sat": true,
+    "clauses": 48,
+    "bag_size": 3,
+    "scan": {
+      "rows": 184,
+      "comparisons": 159,
+      "inserts": 0,
+      "lookups": 0,
+      "median_us": 172.0
+    },
+    "index": {
+      "rows": 184,
+      "comparisons": 0,
+      "inserts": 47,
+      "lookups": 92,
+      "median_us": 152.5
+    },
+    "neural": {
+      "probes": 2,
+      "key_literals": 96,
+      "hits": 0,
+      "misses": 2,
+      "units": 23,
+      "splits": 1,
+      "median_us": 332.4
+    }
+  },
+  {
+    "family": "xor-chain",
+    "size": 24,
+    "sat": true,
+    "clauses": 96,
+    "bag_size": 3,
+    "scan": {
+      "rows": 192,
+      "comparisons": 188,
+      "inserts": 0,
+      "lookups": 0,
+      "median_us": 251.7
+    },
+    "index": {
+      "rows": 192,
+      "comparisons": 0,
+      "inserts": 93,
+      "lookups": 96,
+      "median_us": 232.0
+    },
+    "neural": {
+      "probes": 26,
+      "key_literals": 3696,
+      "hits": 0,
+      "misses": 26,
+      "units": 24,
+      "splits": 25,
+      "median_us": 7707.9
+    }
+  },
+  {
+    "family": "equality-ring",
+    "size": 24,
+    "sat": false,
+    "clauses": 48,
+    "bag_size": 3,
+    "scan": {
+      "rows": 184,
+      "comparisons": 160,
+      "inserts": 0,
+      "lookups": 0,
+      "median_us": 174.2
+    },
+    "index": {
+      "rows": 184,
+      "comparisons": 0,
+      "inserts": 47,
+      "lookups": 92,
+      "median_us": 152.2
+    },
+    "neural": {
+      "probes": 3,
+      "key_literals": 96,
+      "hits": 1,
+      "misses": 2,
+      "units": 46,
+      "splits": 1,
+      "median_us": 360.3
+    }
+  },
+  {
+    "family": "xor-chain",
+    "size": 24,
+    "sat": false,
+    "clauses": 100,
+    "bag_size": 3,
+    "scan": {
+      "rows": 192,
+      "comparisons": 92,
+      "inserts": 0,
+      "lookups": 0,
+      "median_us": 227.2
+    },
+    "index": {
+      "rows": 192,
+      "comparisons": 0,
+      "inserts": 49,
+      "lookups": 92,
+      "median_us": 225.3
+    },
+    "neural": {
+      "probes": 49,
+      "key_literals": 10532,
+      "hits": 24,
+      "misses": 25,
+      "units": 46,
+      "splits": 24,
+      "median_us": 15763.8
+    }
+  },
+  {
+    "family": "equality-ring",
+    "size": 64,
+    "sat": true,
+    "clauses": 128,
+    "bag_size": 3,
+    "scan": {
+      "rows": 504,
+      "comparisons": 439,
+      "inserts": 0,
+      "lookups": 0,
+      "median_us": 471.9
+    },
+    "index": {
+      "rows": 504,
+      "comparisons": 0,
+      "inserts": 127,
+      "lookups": 252,
+      "median_us": 409.7
+    },
+    "neural": {
+      "probes": 2,
+      "key_literals": 256,
+      "hits": 0,
+      "misses": 2,
+      "units": 63,
+      "splits": 1,
+      "median_us": 1195.2
+    }
+  },
+  {
+    "family": "xor-chain",
+    "size": 64,
+    "sat": true,
+    "clauses": 256,
+    "bag_size": 3,
+    "scan": {
+      "rows": 512,
+      "comparisons": 508,
+      "inserts": 0,
+      "lookups": 0,
+      "median_us": 673.8
+    },
+    "index": {
+      "rows": 512,
+      "comparisons": 0,
+      "inserts": 253,
+      "lookups": 256,
+      "median_us": 625.2
+    },
+    "neural": {
+      "probes": 66,
+      "key_literals": 25216,
+      "hits": 0,
+      "misses": 66,
+      "units": 64,
+      "splits": 65,
+      "median_us": 62226.4
+    }
+  },
+  {
+    "family": "equality-ring",
+    "size": 64,
+    "sat": false,
+    "clauses": 128,
+    "bag_size": 3,
+    "scan": {
+      "rows": 504,
+      "comparisons": 440,
+      "inserts": 0,
+      "lookups": 0,
+      "median_us": 460.8
+    },
+    "index": {
+      "rows": 504,
+      "comparisons": 0,
+      "inserts": 127,
+      "lookups": 252,
+      "median_us": 404.5
+    },
+    "neural": {
+      "probes": 3,
+      "key_literals": 256,
+      "hits": 1,
+      "misses": 2,
+      "units": 126,
+      "splits": 1,
+      "median_us": 1551.2
+    }
+  },
+  {
+    "family": "xor-chain",
+    "size": 64,
+    "sat": false,
+    "clauses": 260,
+    "bag_size": 3,
+    "scan": {
+      "rows": 512,
+      "comparisons": 252,
+      "inserts": 0,
+      "lookups": 0,
+      "median_us": 610.6
+    },
+    "index": {
+      "rows": 512,
+      "comparisons": 0,
+      "inserts": 129,
+      "lookups": 252,
+      "median_us": 577.4
+    },
+    "neural": {
+      "probes": 129,
+      "key_literals": 74212,
+      "hits": 64,
+      "misses": 65,
+      "units": 126,
+      "splits": 64,
+      "median_us": 125913.7
+    }
+  }
+]

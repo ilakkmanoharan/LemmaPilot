@@ -314,3 +314,52 @@ decompositions.
 This is a Lean formalization of the restricted decomposition approach.
 For prior algorithms based on primal, dual, and incidence decompositions,
 see [Samer and Szeider, Algorithms for Propositional Model Counting](https://www.ac.tuwien.ac.at/files/pub/SamerSzeider10.pdf).
+
+### Checked decomposition certificates and indexed joins
+
+**Result.** [SatDecompositionChecker.lean](SatDecompositionChecker.lean)
+checks clause coverage, running intersection, exact preservation of the
+input clause multiset (up to permutation), and the supplied maximum bag
+size. `checkDecomposition_spec` proves acceptance iff these conditions hold.
+`checkedSAT_spec` ties a returned decision to the original CNF. Lean checks
+positive and rejection cases, including an inconsistent formula correctly
+returned as UNSAT, a missing clause, an exceeded cap, a disconnected
+variable, and a misplaced clause. `overlapKey_spec` proves that equality of
+ordered intersection bits is exactly the compatibility check used by a
+list scan.
+
+[The benchmark](benchmark_narrow_sat.py) compares Python list scans,
+intersection-key hash sets, and the existing cost-trained neural solver.
+All three agreed with the expected answers on 12 instances from equality
+rings and XOR chains, SAT and UNSAT, at sizes 8, 24, and 64, with at most
+three variables per bag. Both DP variants get the same supplied path, while
+neural branching gets the same CNF clauses and no path. Training and
+certificate preparation are outside the timed regions. Each reported
+microsecond timing is the median of seven warmed runs on one machine.
+
+| Size-64 case | List-scan comparisons | Index rows inserted / lookups | Neural residual probes | Median ms scan / index / neural |
+| --- | ---: | ---: | ---: | ---: |
+| Equality ring SAT | 439 | 127 / 252 | 2 | 0.472 / 0.410 / 1.195 |
+| Equality ring UNSAT | 440 | 127 / 252 | 3 | 0.461 / 0.405 / 1.551 |
+| XOR chain SAT | 508 | 253 / 256 | 66 | 0.674 / 0.625 / 62.226 |
+| XOR chain UNSAT | 252 | 129 / 252 | 129 | 0.611 / 0.577 / 125.914 |
+
+The index had a lower median than scans on all 12 cases in this run, even
+though its insertions plus lookups sometimes exceeded the scan comparison
+count. These counters measure different operations. The ring neural runs
+needed just one split, followed by propagation, which explains their low
+probe counts. See [raw results](narrow-sat-benchmark.json). Run
+`python3 benchmark_narrow_sat.py` to reproduce the comparison.
+
+**Boundary.** The specification checks a supplied binary decomposition.
+The indexed key criterion is proved in Lean, while the benchmark
+implementation and its hash-table timing are Python evidence. The checker
+uses finite list passes, membership scans and permutation checking.
+Its exact bit cost is outside the current Lean work theorem. This small
+width-three experiment supplies neither a general performance ordering nor
+a polynomial bound for unrestricted SAT.
+
+**Plan.** Connect an executable indexed solver to the Lean table
+specification and count its work using a deterministic index. Then increase
+bag and separator sizes independently and include checker costs in the
+end-to-end comparison.

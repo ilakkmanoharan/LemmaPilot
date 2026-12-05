@@ -51,3 +51,19 @@ At a fixed width threshold the greedy restriction removes at least a
 For every 72 restrictions the surviving count is at most half the initial
 count of that block. The smaller grid still has a wide line by the width
 bottleneck. Reversing the count gives the exponential bound.
+
+## Bounded-fan-in semantic clause proofs
+
+The DAG proof now allows an arbitrary fan-in bound `r`. A derived clause can
+follow by any rule sound on the critical matchings, which includes ordinary
+Boolean semantic entailment from the same premises. The root bound for this
+system is at least `2^m` inference lines when
+`4(r+1)(2r+3)m ≤ n`, where `n` is the number of holes. This specializes to
+`144*m ≤ n` at fan-in three.
+
+`SatResolutionStrong.lean` checks admissibility of the usual functionality
+and onto axioms, the exponential bound with both sets of axioms, and a
+growing-fan-in family. For positive `k), that family allows `k` premises,
+uses at most `12(k+1)^3` holes, and still needs at least `2^k` lines.
+If fan-in can cover the entire input, one semantic inference suffices.
+The bound measures clausal inference lines under the stated fan-in condition.

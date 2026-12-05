@@ -290,7 +290,7 @@ theorem badResolution {n i : Nat} (hn : 0 < n) (v : Nat) (p q : Clause)
       ((expand_correct hn critical _).mp hitQ)
   · exact .inl ⟨place, critical, hit⟩
 
-private theorem divModVar {n p h : Nat} (hh : h < n) :
+theorem divModVar {n p h : Nat} (hh : h < n) :
     var n p h / n = p ∧ var n p h % n = h := by
   have hn : 0 < n := by omega
   constructor

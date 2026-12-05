@@ -24,6 +24,21 @@ below. It does not import the conjecture stub.
 The inspected declarations report only `propext`, `Classical.choice`,
 and `Quot.sound`. The premises of the conditional results are explicit Lean hypotheses.
 
+## Verifier adapter progress
+
+Lean 4.33.1 checked these additional declarations on December 5, 2026.
+All audited declarations report `propext`, `Classical.choice` and
+`Quot.sound`.
+
+| Checked declaration | Scope |
+| --- | --- |
+| `TaggedRecoder.recoder`, `verifierRecoder` | A three-stack TM2 machine converts the actual tagged pair to the pinned verifier input in at most `4 * n + 2` transitions for `n` tagged symbols. This bound is for the recoder itself. |
+| `transportCheckingRelation` | Composing the recoder with any polynomial-time pinned verifier gives a polynomial-time machine for the same checking relation in the tableau encoding. |
+| `boundedVerifierLanguage` | The guarded relation recognizes the same language under a power cap. It applies the original bound on nonempty instances and uses the fixed decision bit and empty certificate on the empty instance. |
+| `UnaryHorner.evalPolynomialRun` | With the input length preloaded as a unary counter, a finite TM2 counter program evaluates any fixed natural-coefficient polynomial in a polynomial number of transitions. It preserves the witness counter. |
+| `UnaryCompare.compareCounts` | A TM2 machine checks whether the second unary count is at most the first in at most `2 * n + 1` transitions for `n` encoded input bits. |
+| `verifierTransportOfBoundedComputable` | A polynomial-time machine for the full guarded Boolean relation suffices for `VerifierTransport`. |
+
 ## Remaining proof obligations
 
 The direct bridge `equalityFromTableau` takes `VerifierTransport`,
@@ -33,21 +48,17 @@ language. `DenseToThree` must turn the dense SAT bitstream into a string
 in the canonical width-three encoding, using a TM2 machine with the raw
 bitstream as input and the pinned bitstring representation as output.
 
-Tan’s Cook–Levin theorem uses a tagged finite verifier alphabet, a power bound
-on witness length, and a dense SAT bitstream. The pinned model uses a binary
-encoding of the pair and an arbitrary polynomial bound on witness length.
-The recoding equality above is a list theorem. The adapter still needs a TM2
-construction with a polynomial runtime bound. It also needs a verifier
-that rejects witnesses longer than the original polynomial limit, even when
-the tableau allows a larger limit. Enlarging the limit alone can change
-which instances are accepted. The dense tableau output then needs a
-polynomial-time conversion to the concrete width-three encoding, with
-equisatisfiability and behavior on invalid input proved as part of the reduction.
+The tagged recoder and checking-relation composition are now complete.
+The remaining input-side work is to assemble one machine that extracts both
+lengths while retaining the verifier input, runs the evaluation and comparison
+routines, rejects overlong witnesses, and dispatches the remaining inputs to
+the original verifier. It must also handle the fixed empty-input case and
+bound the time of the combined run. Enlarging the witness cap alone can
+change which instances the verifier accepts.
 
-One way to avoid translating arbitrary certificate polynomials into Tan’s
-power-bound statement is to parameterize the tableau witness region by the
-actual polynomial bound and re-prove the generator and acceptance lemmas
-for that parameter. This is an open porting step.
+The output adapter still needs a polynomial-time conversion from the dense
+tableau bitstream to the concrete width-three encoding. Its proof must
+preserve satisfiability and handle every input to the reduction.
 
 ## Reproduce
 

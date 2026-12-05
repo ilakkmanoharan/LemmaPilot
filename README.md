@@ -4,6 +4,10 @@ LemmaPilot is a starter for neuro-symbolic proof search with Lean 4 and Left to 
 
 The initial search uses hand-ranked witnesses or tactic candidates against fixed benchmark statements. Pass `--policy /path/to/scorer` to plug in a local model. The executable reads JSON with the theorem statement, remaining moves and previous checker diagnostics on stdin. It returns a JSON object mapping each move to a finite numeric score. LemmaPilot tries the highest-scoring move and passes any resulting diagnostics back for the next selection. Model weights are supplied separately. The two benchmarks can run independently in parallel.
 
+## P versus NP research
+
+[Lean-verified results catalogue](research/pnp-resolution-replay/VERIFIED-RESULTS.md) lists the checked SAT, proof-complexity, and Tseitin results with source links and reproduction instructions.
+
 ## Run
 
 ```sh

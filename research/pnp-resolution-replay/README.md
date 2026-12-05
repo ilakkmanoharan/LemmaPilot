@@ -1,5 +1,7 @@
 # Resolution replay and the pigeonhole principle
 
+The [Lean-verified results catalogue](VERIFIED-RESULTS.md) indexes the checked modules, named theorems, and examples.
+
 Research for the Left to Solve problem `ComplexityTheory.P_ne_NP`.
 
 The replay model turns a refutation built from ordinary steps and cached local

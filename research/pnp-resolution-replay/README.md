@@ -241,3 +241,10 @@ hole choices across the expanded grids. This counts choices in a
 symmetry-aware strategy. The Lean model uses Boolean grid constraints
 and does not implement a general CNF canonicalizer or bound arbitrary
 adaptive search.
+
+`SatCacheFrontier.frontierCacheLowerBound` counts at least `2^d` distinct
+keys for any full binary prefix of depth `d` whose frontier positions
+have pairwise non-isomorphic residuals. The states and branching choices
+are unrestricted. The hypotheses must hold for the residuals actually
+submitted to the cache after propagation and component decomposition.
+The theorem does not give a family that satisfies them for every splitter.

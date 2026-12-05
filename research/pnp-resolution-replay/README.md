@@ -67,3 +67,26 @@ growing-fan-in family. For positive `k), that family allows `k` premises,
 uses at most `12(k+1)^3` holes, and still needs at least `2^k` lines.
 If fan-in can cover the entire input, one semantic inference suffices.
 The bound measures clausal inference lines under the stated fan-in condition.
+
+## Reverse unit propagation
+
+`SatResolutionRup.lean` models RUP with explicit propagation reasons,
+deletions, and tautological additions. The hypotheses of a RUP check are the
+negated literals of the proposed clause. The budget counts assignments of
+fresh unit literals made during propagation. It excludes the assumptions,
+deletions, tautologies, and checks that detect an already falsified clause.
+
+Backward conflict analysis compiles a RUP refutation to a pure-resolution DAG
+with at most one inference per propagated unit. A RUP addition that detects a
+conflict immediately can reuse an available subclause at zero cost. Conversely,
+each pure-resolution inference is a RUP addition using at most one propagated
+unit. Thus the two proof systems admit refutations under exactly the same
+budgets with this accounting.
+
+For unary PHP with `n` holes and any positive `m` satisfying `144*m ≤ n`,
+the total propagated-unit count is at least `2^m`. The Lean development also
+checks the superpolynomial corollary. This result is about the RUP
+unit-propagation budget.
+
+For the RUP definition, see Baek, Carneiro and Heule,
+[FRAT](https://www.cs.cmu.edu/~mheule/publications/FRAT-TACAS.pdf), §2.

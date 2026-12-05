@@ -895,7 +895,7 @@ private theorem squareLePowerTwo (n : Nat) (large : 4 ≤ n) : n * n ≤ 2 ^ n :
         subst n
         decide
 
-private theorem polynomialVsExponential (c d : Nat) :
+theorem polynomialVsExponential (c d : Nat) :
     ∃ m : Nat, 0 < m ∧
       c * (SatResolutionPigeonhole.size (SatResolutionPigeonhole.formula (144 * m)) + 1) ^ d
         < 2 ^ m := by

@@ -187,3 +187,36 @@ policy finds immediately. The Lean lower bound applies to selector-first
 policies using exact labelled residuals and the stated branching rules.
 The experiment measures one distribution and does not establish a uniform
 bound for arbitrary 3-SAT.
+
+## Component decomposition and renaming-invariant keys
+
+`SatRenamingCache.lean` verifies the satisfiability rules behind both
+optimizations. Disjoint components can be solved independently, and a
+sign-preserving variable renaming preserves satisfiability. The new
+counterexample family uses a hub to keep every selector-phase residual
+connected. Each selector's anchor has a different band of negative-literal
+occurrence counts. The positive and negative counts together recover the
+selector's three states, even under a variable renaming that also reorders
+clauses and literals. Unit propagation has no unit clauses to process
+during that phase.
+
+Consequently, any completed selector-first exploration on this family
+still uses at least `2^n` distinct keys when cache equality requires
+sign-preserving renaming. The input uses at most `n*(2*n+7)+5` clauses
+of width at most three. The bound concerns the modeled selector-first
+policies and canonical keys that preserve variable renaming.
+
+Run `python3 component_renaming_cache.py` for the controlled experiment.
+It holds selector priority fixed, compares independent component solving
+and exact renaming, and verifies sample keys after variable relabeling.
+The experimental canonicalizer refines signed occurrence signatures and
+enumerates remaining labelings; its runtime may grow on symmetric inputs.
+At eight selectors the counts were:
+
+| Family | Exact labels | Components only | Renaming only | Both |
+| --- | ---: | ---: | ---: | ---: |
+| Disconnected | 1,023 | 4 | 19 | 4 |
+| Connected with anchors | 1,023 | 1,023 | 1,023 | 1,023 |
+
+The values are cache probes, including hits. The controlled splitter is
+held fixed across the four columns.

@@ -204,18 +204,21 @@ private theorem setAgrees {n : Nat} {s : State n} {bits : Fin n → Bool}
   · simpa [setBit, same] using eq
   · exact consistent j b (by simpa [setBit, same] using eq)
 
-theorem reachesComplete {n : Nat} {keys : List (Formula n)} (cache : ClosedCache n keys)
-    (bits : Fin n → Bool) : residual (complete bits) ∈ keys := by
+theorem reachesUnderPolicy {n : Nat} {seen : State n → Prop}
+    (initial : seen (root n))
+    (successors : ∀ s, seen s → (∃ i, s i = none) →
+      ∃ i, s i = none ∧ seen (setBit s i false) ∧ seen (setBit s i true))
+    (bits : Fin n → Bool) : seen (complete bits) := by
   classical
   have reach (fuel : Nat) :
-      ∀ s : State n, (openSlots s).length = fuel → residual s ∈ keys →
-        agrees s bits → residual (complete bits) ∈ keys := by
+      ∀ s : State n, (openSlots s).length = fuel → seen s →
+        agrees s bits → seen (complete bits) := by
     induction fuel using Nat.strongRecOn with
     | ind fuel ih =>
-        intro s count seen consistent
+        intro s count visited consistent
         by_cases unfinished : ∃ i, s i = none
-        · obtain ⟨i, missing, no, yes⟩ := cache.successors s seen unfinished
-          have picked : residual (setBit s i (bits i)) ∈ keys := by
+        · obtain ⟨i, missing, no, yes⟩ := successors s visited unfinished
+          have picked : seen (setBit s i (bits i)) := by
             cases h : bits i
             · simpa [h] using no
             · simpa [h] using yes
@@ -227,8 +230,12 @@ theorem reachesComplete {n : Nat} {keys : List (Formula n)} (cache : ClosedCache
             cases info : s i with
             | none => exact False.elim (unfinished ⟨i, info⟩)
             | some b => simp [complete, consistent i b info]
-          simpa [done] using seen
-  exact reach _ _ rfl cache.hasRoot (by intro i b h; simp [root] at h)
+          simpa [done] using visited
+  exact reach _ _ rfl initial (by intro i b h; simp [root] at h)
+
+theorem reachesComplete {n : Nat} {keys : List (Formula n)} (cache : ClosedCache n keys)
+    (bits : Fin n → Bool) : residual (complete bits) ∈ keys :=
+  reachesUnderPolicy cache.hasRoot cache.successors bits
 
 /-- Exact memoization cannot reduce the number of distinct labelled states
     below 2^n for any selector-first adaptive policy on this family. -/

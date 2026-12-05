@@ -702,3 +702,47 @@ operation is covered.
 make the table solver retain and read only arena addresses. Emit control,
 index, and allocator events in one interpreter, then prove a simulation
 and one complete trace-to-ledger theorem.
+
+### Compiled checker records and a shared RAM interpreter
+
+**Result.** [SatUnifiedRAM.lean](SatUnifiedRAM.lean) implements one
+interpreter that emits control, allocation, addressed-read, index-read,
+and index-write events. The checker program consumes flat word records
+and does not inspect a `Tree` during execution. Coverage and separator
+tests compile to scans of variable-ID cells. Clause placement is checked
+by tallying occurrences of injectively encoded clause words; it checks
+multiplicity, including duplicates, and does not assume clause order.
+Width comparison reads its two values from the same RAM. Lean proves that
+the checker program's result equals the previous decomposition checker.
+
+The indexed join uses the same interpreter to allocate and zero each
+edge table, insert child keys and read lookups. Lean proves the exact
+edge event count and the answer equivalence for the combined solver,
+including rejected packets. The scheduled index trace reserves both
+child lookups for every candidate, even where execution might
+short-circuit. The smoke run compared all 1,023 bit strings of length
+0–9 and exercised six SAT, UNSAT, trailing-data and cap cases. The full
+Lean replay passes.
+
+**Bound.** With input length n, the checker program emits at most
+`246*(n+1)^3` events. Its reserve pays for all address checks in coverage,
+overlap and clause tallies, and the width comparison. The scheduled index
+events fit the finite-array slot budget, including every allocated
+cell. Charging checker events at `c*(n+1)` and index events at
+`c*(n+1)^3`, Lean proves the combined bound
+`254*c*(n+1)^(k+4)` for the emitted work, with fixed logarithmic
+width factor k and no solver cost on rejected certificates.
+
+**Boundary.** Compilation still obtains a structured certificate from
+the existing cursor decoder and emits flat checker records in the host.
+Support construction, clause-word encoding, row/key generation and
+local row satisfaction, and the native implementation of array and log
+operations are not executed by this interpreter. The bound covers the
+checker and index events defined above, not a complete execution trace
+from the original packet bits.
+
+**Plan.** Produce the checker records directly from a decoded arena
+cursor, and compile row enumeration, key extraction and local clause
+evaluation to the same instruction set. Bound the emitted instructions
+of that complete pipeline and relate the model's word operations to bit
+steps without relying on unmetered compilation.

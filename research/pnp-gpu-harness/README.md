@@ -55,3 +55,5 @@ See [the connected scan-order counterexample](SCAN-CACHE.md) for the fixed-polic
 See [Renaming and asymmetric tags](SCAN-RENAMING.md) for the verified collapse and the tagged construction.
 
 See [Replacing the contradictory core](CORE-REPLACEMENT.md) for the core-first bypass and the pigeonhole experiment.
+
+See [Odd Tseitin cores and detached-component parity](ODD-TSEITIN-CORE.md) for the core without selector padding.

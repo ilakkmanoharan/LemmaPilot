@@ -6,6 +6,8 @@ The initial search uses hand-ranked witnesses or tactic candidates against fixed
 
 ## P versus NP research
 
+[Research results and Left to Solve credit status](research/P-VERSUS-NP-RESULTS.md) summarizes the verified results, their hypotheses, and where they are recorded.
+
 [Lean-verified results catalogue](research/pnp-resolution-replay/VERIFIED-RESULTS.md) lists the checked SAT, proof-complexity, and Tseitin results with source links and reproduction instructions.
 
 [Cook–Levin bridge](research/pnp-cook-levin-bridge/README.md) checks the conditional route from a polynomial-time 3-SAT decider to P = NP in the pinned Left to Solve model and records the remaining NP-hardness proof obligations.

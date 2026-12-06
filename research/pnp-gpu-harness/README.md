@@ -57,3 +57,5 @@ See [Renaming and asymmetric tags](SCAN-RENAMING.md) for the verified collapse a
 See [Replacing the contradictory core](CORE-REPLACEMENT.md) for the core-first bypass and the pigeonhole experiment.
 
 See [Odd Tseitin cores and detached-component parity](ODD-TSEITIN-CORE.md) for the core without selector padding.
+
+See [Spanning forests and renamed Tseitin keys](TSEITIN-FOREST.md) for the forest rank and residual alignment bounds.

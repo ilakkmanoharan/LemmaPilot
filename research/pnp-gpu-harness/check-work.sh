@@ -16,5 +16,6 @@ done
 "$lean_bin" --trust=0 --root="$here" -DautoImplicit=false "$here/RenamedCache.lean" >> "$scratch/audit" || { tail -180 "$scratch/audit"; exit 1; }
 "$lean_bin" --trust=0 --root="$here" -DautoImplicit=false "$here/CoreReplacement.lean" >> "$scratch/audit" || { tail -100 "$scratch/audit"; exit 1; }
 "$lean_bin" --trust=0 --root="$here" -DautoImplicit=false "$here/OddTseitinCore.lean" >> "$scratch/audit" || { tail -135 "$scratch/audit"; exit 1; }
-tail -28 "$scratch/audit"
+"$lean_bin" --trust=0 --root="$here" -DautoImplicit=false "$here/TseitinForest.lean" >> "$scratch/audit" || { tail -135 "$scratch/audit"; exit 1; }
+tail -35 "$scratch/audit"
 ! grep -Eq 'sorryAx|declaration uses .sorry.' "$scratch/audit"

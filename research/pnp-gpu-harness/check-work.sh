@@ -10,6 +10,8 @@ do
   "$lean_bin" --trust=0 --root="$here/../pnp-resolution-replay" -o "$scratch/$module.olean" "$here/../pnp-resolution-replay/$module.lean" >> "$scratch/audit" || { tail -25 "$scratch/audit"; exit 1; }
 done
 "$lean_bin" --trust=0 --root="$here" -DautoImplicit=false "$here/CacheWork.lean" >> "$scratch/audit" || { tail -35 "$scratch/audit"; exit 1; }
-"$lean_bin" --trust=0 --root="$here" -DautoImplicit=false "$here/ScanCache.lean" >> "$scratch/audit" || { tail -45 "$scratch/audit"; exit 1; }
-tail -8 "$scratch/audit"
+"$lean_bin" --trust=0 --root="$here" -o "$scratch/ScanCache.olean" -DautoImplicit=false "$here/ScanCache.lean" >> "$scratch/audit" || { tail -45 "$scratch/audit"; exit 1; }
+"$lean_bin" --trust=0 --root="$here" -o "$scratch/ScanRename.olean" -DautoImplicit=false "$here/ScanRename.lean" >> "$scratch/audit" || { tail -45 "$scratch/audit"; exit 1; }
+"$lean_bin" --trust=0 --root="$here" -DautoImplicit=false "$here/AsymmetricScan.lean" >> "$scratch/audit" || { tail -45 "$scratch/audit"; exit 1; }
+tail -13 "$scratch/audit"
 ! grep -Eq 'sorryAx|declaration uses .sorry.' "$scratch/audit"

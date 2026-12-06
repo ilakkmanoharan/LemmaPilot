@@ -57,26 +57,35 @@ in `dispatchWithinPolynomial` is a polynomial in the tagged input length.
 | `TaggedWitnessGate.dispatchWithinPolynomial` | Bundles the parser, evaluator, comparison and dispatch as one finite TM2 machine prefix. |
 | `TaggedWitnessGate.overlongHalts` | With the concrete reject handler, overlong inputs halt in polynomial time with scratch data still present. |
 
-## Remaining proof obligations
+## End-to-end verifier transport
 
-The direct bridge `equalityFromTableau` takes `VerifierTransport`,
-`DenseToThree`, and `ThreeSAT ∈ P`. `VerifierTransport` must turn each
-pinned NP verifier into a verifier in the tableau model for the same
-language. `DenseToThree` must turn the dense SAT bitstream into a string
-in the canonical width-three encoding, using a TM2 machine with the raw
-bitstream as input and the pinned bitstring representation as output.
+`CommandVerifier.verifierTransport` discharges the input adapter for the
+pinned Formal Conjectures model. The composite machine runs two checked
+programs.
 
-The verifier adapter still needs an end-to-end halting theorem. The checked
-prefix stops at a continuation label. The reject continuation must clear
-scratch and emit the canonical false output. The accept continuation must
-reverse and transfer the buffered bits, run the original verifier, and
-account for the remaining computation. The empty-input convention of
-`boundedVerifier` also needs to be implemented in the continuations.
-These obligations keep `VerifierTransport` open.
+- `GateCommand.commandMachine` reads the actual tagged encoding, runs the
+  witness bound check, clears all scratch, and outputs either a forward
+  command with the recoded payload in its original order or a fixed-answer
+  command. For an empty input, the fixed language bit is returned only for
+  the empty witness.
+- `CommandVerifier.executeMachine` sends a forward command's exact payload
+  to the original verifier state and stacks. A fixed-answer command halts
+  in one transition with the canonical singleton output and all other
+  stacks empty. No step of the original verifier executes on that path.
 
-The output adapter still needs a polynomial-time conversion from the dense
-tableau bitstream to the concrete width-three encoding. Its proof must
-preserve satisfiability and handle every input to the reduction.
+`CommandVerifier.guardedTableauVerifier` composes the two machines using
+the checked polynomial-time TM2 composition theorem.
+`CommandVerifier.equalityFromGuardedTableau` uses this verifier adapter
+to derive `P = NP` from `DenseToThree` and `ThreeSAT ∈ P`. The new
+declarations were checked under Lean 4.33.1 on December 5, 2026 and report
+only `propext`, `Classical.choice` and `Quot.sound`.
+
+## Remaining proof obligation
+
+The Cook–Levin bridge still needs `DenseToThree`, a polynomial-time TM2
+conversion from Tan's dense SAT bitstream to the concrete width-three
+encoding with satisfiability preserved on every bitstring. The equality
+theorem also assumes a polynomial-time 3-SAT decider.
 
 ## Reproduce
 

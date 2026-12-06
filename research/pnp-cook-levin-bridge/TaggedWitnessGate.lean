@@ -219,7 +219,8 @@ private theorem embedsGate (cs : List ℕ) :
 bits, evaluates the witness polynomial and reaches the appropriate dispatch label. -/
 theorem taggedGate (p : Polynomial ℕ) :
     ∃ (cs : List ℕ) (time : Polynomial ℕ), ∀ (x w : List Bool),
-      ∃ F flag, RunLe (program cs)
+      ∃ F flag, CounterBound F (update (counters x w) .accumulator (p.eval x.length)) ∧
+        RunLe (program cs)
         (x.length + 1 + (w.length + 1) + (time.eval x.length + (2 * w.length + 1)))
         (cfg leftLabel false (taggedPair x w) (fun _ => 0) [])
         (cfg (.inr (decisionLabel cs (decide (w.length ≤ p.eval x.length))))
@@ -227,7 +228,7 @@ theorem taggedGate (p : Polynomial ℕ) :
   obtain ⟨cs, time, gate⟩ := boundedGate p
   refine ⟨cs, time, fun x w => ?_⟩
   let buf := (bitEncode (x, w)).reverse
-  obtain ⟨F, flag, r⟩ := gate (counters x w) rfl rfl rfl rfl false buf
+  obtain ⟨F, flag, hF, r⟩ := gate (counters x w) rfl rfl rfl rfl false buf
   have hA : Agree embed (st (counters x w) buf) (contents [] (counters x w) buf) := by
     intro k
     change st (counters x w) buf k = (st (counters x w) buf k).map id
@@ -243,7 +244,7 @@ theorem taggedGate (p : Polynomial ℕ) :
       change S' (some k) = (st F buf k).map id at h
       simpa [contents] using h
   rw [hS] at step
-  exact ⟨F, flag, ((loadTagged cs x w).le le_rfl).trans step⟩
+  exact ⟨F, flag, hF, ((loadTagged cs x w).le le_rfl).trans step⟩
 
 abbrev DispatchLabel (cs : List ℕ) := Bool ⊕ Label cs
 
@@ -300,7 +301,7 @@ private theorem sameStacksAgree (S : ∀ k, List (Γ k)) : Agree sameStacks S S 
 The duration, counters and reversed payload at dispatch are independent of handler code. -/
 theorem dispatchGate (p : Polynomial ℕ) :
     ∃ (cs : List ℕ) (time : Polynomial ℕ), ∀ (x w : List Bool),
-      ∃ ticks F flag,
+      ∃ ticks F flag, CounterBound F (update (counters x w) .accumulator (p.eval x.length)) ∧
         ticks ≤ x.length + 1 + (w.length + 1) + (time.eval x.length + (2 * w.length + 1)) + 1 ∧
         ∀ handler : Bool → TM2.Stmt Γ (DispatchLabel cs) Bool,
           Run (dispatch cs handler) ticks
@@ -309,8 +310,8 @@ theorem dispatchGate (p : Polynomial ℕ) :
               contents [] F (bitEncode (x, w)).reverse⟩ := by
   obtain ⟨cs, time, gate⟩ := taggedGate p
   refine ⟨cs, time, fun x w => ?_⟩
-  obtain ⟨F, flag, ticks, cost, r⟩ := gate x w
-  refine ⟨ticks + 1, F, flag, Nat.add_le_add_right cost 1, fun handler => ?_⟩
+  obtain ⟨F, flag, hF, ticks, cost, r⟩ := gate x w
+  refine ⟨ticks + 1, F, flag, hF, Nat.add_le_add_right cost 1, fun handler => ?_⟩
   obtain ⟨S', run, agrees, _⟩ := run_embed Sum.inr (dispatchEmbeds cs handler)
     ticks _ _ _ _ _ _ _ r (sameStacksAgree _)
   have equal : S' = contents [] F (bitEncode (x, w)).reverse := by
@@ -359,16 +360,16 @@ result stops at the chosen handler's entry, with the exact payload reversed. -/
 theorem dispatchWithinPolynomial (p : Polynomial ℕ) :
     ∃ (cs : List ℕ) (budget : Polynomial ℕ),
       ∀ (handler : Bool → TM2.Stmt Γ (DispatchLabel cs) Bool) (x w : List Bool),
-        ∃ F flag,
+        ∃ F flag, CounterBound F (update (counters x w) .accumulator (p.eval x.length)) ∧
           RunLe (machine cs handler).m (budget.eval (taggedPair x w).length)
             (initList (machine cs handler) (taggedPair x w))
             ⟨some (.inl (decide (w.length ≤ p.eval x.length))), flag,
               contents [] F (bitEncode (x, w)).reverse⟩ := by
   obtain ⟨cs, time, gate⟩ := dispatchGate p
   refine ⟨cs, time + 3 * Polynomial.X + 4, fun handler x w => ?_⟩
-  obtain ⟨ticks, F, flag, cost, r⟩ := gate x w
+  obtain ⟨ticks, F, flag, hF, cost, r⟩ := gate x w
   rw [initial]
-  refine ⟨F, flag, (r handler).le (cost.trans ?_)⟩
+  refine ⟨F, flag, hF, (r handler).le (cost.trans ?_)⟩
   have len := taggedLength x w
   have hmono := Polynomial.eval_mono_nat time (show x.length ≤ (taggedPair x w).length by omega)
   simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_ofNat]
@@ -393,7 +394,7 @@ theorem overlongHalts (p : Polynomial ℕ) :
   obtain ⟨cs, budget, gate⟩ := dispatchWithinPolynomial p
   refine ⟨cs, budget + 1, fun verifierEntry x w hw => ?_⟩
   let handler := rejectingHandler verifierEntry
-  obtain ⟨F, flag, r⟩ := gate handler x w
+  obtain ⟨F, flag, _, r⟩ := gate handler x w
   rw [decide_eq_false (Nat.not_le_of_gt hw)] at r
   have haltStep : TM2.step (machine cs handler).m
       ⟨some (.inl false), flag, contents [] F (bitEncode (x, w)).reverse⟩ =

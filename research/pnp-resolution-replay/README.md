@@ -746,3 +746,42 @@ cursor, and compile row enumeration, key extraction and local clause
 evaluation to the same instruction set. Bound the emitted instructions
 of that complete pipeline and relate the model's word operations to bit
 steps without relying on unmetered compilation.
+
+### Interpreted input reads, instruction emission, rows, and keys
+
+**Result.** [SatInterpretedFrontend.lean](SatInterpretedFrontend.lean)
+routes packet reads through the same RAM interpreter used by the checker
+and index. Its effectful cursor constructs numerals, literals, CNFs and
+trees through a short-circuiting reader that preserves the read log on
+failure. Lean proves agreement with the reference decoder and at most
+`n+1` input-read events for n input bits, including malformed inputs.
+
+The interpreter also allocates the flat checker instruction array.
+Lean proves one allocation per emitted instruction and equality of the
+loaded program with the lowered checker code. The row generator creates
+successive rows by emitting a prefix bit and copying each tail cell
+through addressed RAM instructions. Projected keys are read through
+addressed instructions, with a verified first-occurrence convention
+for repeated variables. Lean verifies that the combined solver agrees
+with the encoded reference on every input.
+
+**Bound.** In the stated bit-cost model, the decoded packet read events,
+checker instruction emission, checker and scheduled index events, and
+scheduled row/key events together cost at most `345c(n+1)^(k+4)` for
+fixed logarithmic width factor k. The charge includes at most one extra
+input-read event on EOF rejection. The row/key preparation schedule
+reserves both projected queries for every candidate, even when a later
+test can skip one. The smoke run compared all 1,023 strings of length
+0–9 and exercised six SAT, UNSAT, trailing-data, and cap cases.
+
+**Boundary.** The bound covers emitted operations, not a complete
+machine trace. The grammar continuation control constructs host packet
+values. Canonical re-encoding, support and clause-word construction,
+lowering checker instructions before emission, key-address selection,
+and local row-clause evaluation still use host code. The charged model
+does not simulate Lean compiler or memory-management instructions.
+
+**Plan.** Lower the remaining grammar and compiler control to an
+explicit instruction machine, including canonical re-encoding, address
+selection, and clause evaluation. Verify a trace theorem for those
+operations and compose it with the emitted-event bound.

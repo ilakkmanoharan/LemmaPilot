@@ -23,6 +23,10 @@ inductive Instr
   | tally (a b : Nat) (delta : Int)
   | tallyZero
   | indexAlloc
+  | emit (instruction : Instr)
+  | bufferBit (value : Bool)
+  | copyIndex (address : Nat)
+  | inputRead (address : Nat)
   | indexRead (address : Nat)
   | indexWrite (address : Nat) (value : Bool)
 
@@ -31,8 +35,9 @@ structure State where
   index : Array Bool
   stack : List Bool
   balance : Int
+  code : Array Instr
 
-def initial : State := ⟨#[], #[], [], 0⟩
+def initial : State := ⟨#[], #[], [], 0, #[]⟩
 
 /-- One interpreter returns its updated state and the events actually issued.
     Index operations address a supplied finite heap. Reset discards the
@@ -61,6 +66,16 @@ def step (s : State) : Instr → State × List Event
       [.read a, .read b, .control])
   | .tallyZero => ({s with stack := (s.balance == 0) :: s.stack}, [.control])
   | .indexAlloc => ({s with index := s.index.push false}, [.indexAlloc s.index.size])
+  | .emit instruction =>
+    ({s with code := s.code.push instruction}, [.allocate s.code.size])
+  | .bufferBit bit =>
+    ({s with data := s.data.push (if bit then 1 else 0)}, [.allocate s.data.size])
+  | .copyIndex address =>
+    ({s with data := s.data.push (if s.index[address]?.getD false then 1 else 0)},
+      [.indexRead address, .allocate s.data.size])
+  | .inputRead address =>
+    let value := s.index[address]?
+    ({s with stack := value.getD false :: value.isSome :: s.stack}, [.indexRead address])
   | .indexRead address =>
     ({s with stack := s.index[address]?.getD false :: s.stack}, [.indexRead address])
   | .indexWrite address value =>
@@ -439,7 +454,7 @@ theorem indexHeap_eq (shared : List Nat) (keys : List (List Bool)) :
   simp [ConcreteRAM.directIndex]
 
 def lookup (heap : Array Bool) (key : List Bool) : Bool :=
-  (execute [.indexRead (ConcreteRAM.rank key)] ⟨#[], heap, [], 0⟩).1.stack.headD false
+  (execute [.indexRead (ConcreteRAM.rank key)] ⟨#[], heap, [], 0, #[]⟩).1.stack.headD false
 
 theorem lookup_eq (heap : Array Bool) (key : List Bool) :
     lookup heap key = ConcreteRAM.load heap key := rfl

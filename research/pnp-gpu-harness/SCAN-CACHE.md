@@ -1,0 +1,11 @@
+# A connected counterexample for scan-order SAT caching
+
+Ilakkuvaselvi Manoharan · [ORCID 0009-0008-8073-5416](https://orcid.org/0009-0008-8073-5416)
+
+Use a complete Boolean search that first performs unit propagation, splits independent connected components, and caches by exact variable-labelled residual CNF. During the selector phase, it branches on the smallest-index unassigned selector. Both children must be accounted for on an unsatisfiable input. A completed key may be reused. Count keys before branching on any nonselector, including the frontier after the last selector. This model has no learned clauses, pure-literal elimination, or separate contradiction oracle.
+
+The construction is motivated by [ipt01titus’s scan examples](https://github.com/ipt01titus/open-math-agents/blob/babd90419d508c1f5e3e24904a27a55030c3f793/research/PNPScanHeadTravel.md). Those examples use a change in scan order and equality or incidence constraints to retain distinctions across a cut. Here the lower bound comes from a different SAT family. Each selector leaves one of two labelled clauses, and binary bridges connect the existing selector gadgets to a common contradictory core. In the proof, each clause reaches the same anchor in at most two clause-graph edges. Restricting selectors preserves widths two and three, so propagation and connected component decomposition leave this phase intact.
+
+Lean checks that the initial formula has 3n+4 clauses, its unary-index input size is at most 64(n+1)², and the run records at least 2ⁿ keys. It also checks that every proposed coefficient and degree for a polynomial key bound fails on some member of this family. The Lean theorem uses a trace interface describing the least-open-selector policy and proves that any list of recorded keys satisfying it has the stated bound. It does not apply to variable-renaming keys, policies that branch on the core first, or implementations that derive a conflict from the core's four binary clauses. The entire family has a fixed-size resolution refutation.
+
+Run `LEAN=/path/to/lean ./check-work.sh` with Lean 4.33.1. The runner checks the new file and the existing work bounds at trust level zero and rejects `sorryAx`.

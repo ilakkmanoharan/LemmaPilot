@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.531
+A polynomial time decider for every three SAT formula would prove P equals N P.
+
+00:00:05.931 --> 00:00:08.017
+A candidate assignment is easy to check.
+
+00:00:08.417 --> 00:00:12.237
+A solver must also correctly reject unsatisfiable inputs.
+
+00:00:12.637 --> 00:00:16.476
+Each live task can choose a variable and launch two child tasks.
+
+00:00:16.876 --> 00:00:22.183
+Sixteen binary splits yield sixty-five thousand five hundred thirty-six complete assignments.
+
+00:00:22.583 --> 00:00:26.167
+Each leaf is simple to check, and the number of leaves is exponential.
+
+00:00:26.567 --> 00:00:32.247
+With eight workers, the leaf-only policy takes sixteen thousand three hundred eighty-six simulated rounds.
+
+00:00:32.647 --> 00:00:36.526
+With two hundred fifty-six workers, it takes five hundred nineteen rounds.
+
+00:00:36.926 --> 00:00:39.058
+Both schedules check the same candidates.
+
+00:00:39.458 --> 00:00:42.504
+The formula contains a contradiction on three variables.
+
+00:00:42.904 --> 00:00:46.491
+Core-first branching and early rejection close it in fifteen tasks.
+
+00:00:46.891 --> 00:00:49.929
+Lean checks the fixture and the full-tree worker bound.
+
+00:00:50.329 --> 00:00:54.557
+A proof for arbitrary instances still needs a uniform polynomial bound.

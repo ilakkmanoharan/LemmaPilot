@@ -1,0 +1,13 @@
+# Replacing the contradictory core
+
+Ilakkuvaselvi Manoharan · [ORCID 0009-0008-8073-5416](https://orcid.org/0009-0008-8073-5416)
+
+The previous lower bound counts histories that branch on selectors before touching the core. To test that premise, this follow-up removes the four old contradiction clauses, keeps the tagged selector gadgets, and joins them to a disjoint replacement core by one positive binary bridge. The ornament hub and a core variable both occur in that bridge.
+
+`CoreReplacement.joinedWidth` proves that a width-two-or-three core gives an input with the same width bounds. `coreConflict` proves that every complete assignment to only the core variables produces an empty clause whenever the core is unsatisfiable. The new bridge cannot prevent that clause from surviving. Branching on core variables only thus suffices to refute the joint instance without splitting on selector variables. For a binary request tree of depth at most k, `Requests.bound` verifies at most 2^(k+1) − 1 requests. A core-first search that never branches twice on one core variable has depth at most the number of core variables. Unit conflicts and cache hits can truncate the tree. This upper bound is independent of the number of selectors, and counts requests rather than formula processing or canonicalization work. It does not bound the difficulty of searching a growing core.
+
+The replacement uses pigeonhole formulas with each long positive row split into a chain of ternary clauses and with fresh auxiliary variables per row and split position. Lean checks the width and proves unsatisfiability for the whole encoded family. The executable experiment uses the same construction with integer variable names. Each input is connected and contains no units at the root. On the six-pigeons/five-holes example, core-first needs 749 requests for every tested selector count from 0 to 32. Selector-first needs 2,999 requests with two selectors and 11,999 with four. These are counts for the existing fixed-order reference search with unit propagation and its cache disabled. They show a bypass of the added selectors, not a measurement of the cost of canonicalization or a proof of hardness for these encoded core instances under renaming.
+
+For a lower bound against every adaptive splitter, a suitably growing core would itself have to force many inequivalent reachable keys, even when search branches there first. The bridge construction and the prior distinct-selector argument leave that claim open.
+
+Run `PYTHONDONTWRITEBYTECODE=1 python3 core_replacement.py | diff - core-replacement-results.csv` to replay the experiment and `LEAN=/path/to/lean ./check-work.sh` with Lean 4.33.1 to check the Lean statements.

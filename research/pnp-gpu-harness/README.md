@@ -47,3 +47,5 @@ Run `python3 simulate.py` and compare its CSV with results.csv. Run `LEAN=/path/
 - [Prize Problem Ledger entry PPL 091](https://prizeproblems.org/problems/091/) lists the Clay rules and is a reward catalogue. The official target remains open.
 
 [Paper PDF](recursive-gpu-splitting-3sat.pdf) · [Narrated explainer](recursive-gpu-splitting-explainer.mp4) · [Captions](recursive-gpu-splitting-explainer.vtt)
+
+See [Scheduling and residual-cache work](CACHE-WORK.md) for the harder 3-SAT fixtures and the conditional Lean work bound.

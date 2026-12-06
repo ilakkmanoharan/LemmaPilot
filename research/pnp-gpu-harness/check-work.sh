@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+lean_bin=${LEAN:-lean}
+export LEAN_PATH="$scratch${LEAN_PATH:+:$LEAN_PATH}"
+for module in SatResolutionCache SatResolutionDag SatResolutionSlice SatResolutionParameters SatResolutionPigeonhole SatResolutionCritical SatResolutionRestriction SatNeuralCache
+do
+  "$lean_bin" --trust=0 --root="$here/../pnp-resolution-replay" -o "$scratch/$module.olean" "$here/../pnp-resolution-replay/$module.lean" >> "$scratch/audit" || { tail -25 "$scratch/audit"; exit 1; }
+done
+"$lean_bin" --trust=0 --root="$here" -DautoImplicit=false "$here/CacheWork.lean" >> "$scratch/audit" || { tail -35 "$scratch/audit"; exit 1; }
+tail -2 "$scratch/audit"
+! grep -Eq 'sorryAx|declaration uses .sorry.' "$scratch/audit"

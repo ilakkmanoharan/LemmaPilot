@@ -49,3 +49,5 @@ Run `python3 simulate.py` and compare its CSV with results.csv. Run `LEAN=/path/
 [Paper PDF](recursive-gpu-splitting-3sat.pdf) · [Narrated explainer](recursive-gpu-splitting-explainer.mp4) · [Captions](recursive-gpu-splitting-explainer.vtt)
 
 See [Scheduling and residual-cache work](CACHE-WORK.md) for the harder 3-SAT fixtures and the conditional Lean work bound.
+
+See [the connected scan-order counterexample](SCAN-CACHE.md) for the fixed-policy lower bound that survives component decomposition.

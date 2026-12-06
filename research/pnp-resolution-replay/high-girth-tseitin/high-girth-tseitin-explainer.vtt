@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.717
+A Tseitin formula places a parity equation at every vertex.
+
+00:00:04.117 --> 00:00:09.412
+During SAT search, branches can reuse an answer when they leave the same residual formula.
+
+00:00:09.812 --> 00:00:13.988
+Set an edge to true, and the required parity flips at both endpoints.
+
+00:00:14.388 --> 00:00:18.344
+To compare two branches, mark only the edges on which their assignments differ.
+
+00:00:18.744 --> 00:00:20.968
+Inside a path, two changes cancel.
+
+00:00:21.368 --> 00:00:23.381
+At either end, one change remains.
+
+00:00:23.781 --> 00:00:29.414
+Lean verifies that two labelled charge vectors coincide exactly when all disagreement degrees are even.
+
+00:00:29.814 --> 00:00:35.884
+In a cubic asymmetric test graph, the first five cycle edges give thirty-two different charge vectors.
+
+00:00:36.284 --> 00:00:40.034
+All six edges give thirty-two vectors across sixty-four assignments.
+
+00:00:40.434 --> 00:00:44.593
+Two of those histories reach the same connected C N F after unit propagation.
+
+00:00:44.993 --> 00:00:48.238
+High girth protects labelled charges on small fixed cuts.
+
+00:00:48.638 --> 00:00:55.634
+A general lower bound also needs many surviving states and distinct keys after component splitting and renaming.
+
+00:00:56.034 --> 00:00:58.148
+The all-policy bound remains open.

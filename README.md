@@ -4,6 +4,16 @@ LemmaPilot is a starter for neuro-symbolic proof search with Lean 4 and Left to 
 
 The initial search uses hand-ranked witnesses or tactic candidates against fixed benchmark statements. Pass `--policy /path/to/scorer` to plug in a local model. The executable reads JSON with the theorem statement, remaining moves and previous checker diagnostics on stdin. It returns a JSON object mapping each move to a finite numeric score. LemmaPilot tries the highest-scoring move and passes any resulting diagnostics back for the next selection. Model weights are supplied separately. The two benchmarks can run independently in parallel.
 
+## P versus NP research
+
+[Consolidated research preprint](research/pnp-research-paper/lemmapilot-p-versus-np-research.pdf) collects the program from parallel SAT search to the Lean-checked verifier bridge. The [archival appendices](research/pnp-research-paper/appendices.md) and [Left to Solve coverage audit](research/pnp-research-paper/left-to-solve-gap-audit.md) track the evidence and remaining hypotheses.
+
+[Research results and Left to Solve credit status](research/P-VERSUS-NP-RESULTS.md) summarizes the verified results, their hypotheses, and where they are recorded.
+
+[Lean-verified results catalogue](research/pnp-resolution-replay/VERIFIED-RESULTS.md) lists the checked SAT, proof-complexity, and Tseitin results with source links and reproduction instructions.
+
+[Cook–Levin bridge](research/pnp-cook-levin-bridge/README.md) checks the conditional route from a polynomial-time 3-SAT decider to P = NP in the pinned Left to Solve model and records the remaining NP-hardness proof obligations.
+
 ## Run
 
 ```sh

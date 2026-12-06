@@ -1,0 +1,5777 @@
+{
+  "leanVersion": "4.33.1",
+  "trustLevel": 0,
+  "namedTheorems": 616,
+  "examples": 17,
+  "auditedConstants": 1831,
+  "modules": [
+    {
+      "group": "Search and certified solvers",
+      "module": "SatBoundary",
+      "title": "Fixed-order residual caching",
+      "summary": "Surviving assignments that agree on the active boundary share a residual. With m rounds and at most b boundary variables, generated tasks are bounded by 1 + 2m·2^b for the supplied order. Also checks residual subsumption, hidden-selector elimination, shared circuits, exact and renaming-aware conflict caching, implication-path certificates, learning, and branch-order counterexamples.",
+      "declarations": [
+        {
+          "name": "SatBoundary.filterMap_eq_of_agree",
+          "line": 26,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.any_eq_of_agree",
+          "line": 36,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.residual_eq_of_agree_on_boundary",
+          "line": 48,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.SharedVariableExample.z_true",
+          "line": 97,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.SharedVariableExample.z_false",
+          "line": 100,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.SharedVariableExample.x_false",
+          "line": 104,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.SharedVariableExample.x_true",
+          "line": 108,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.SharedVariableExample.matching_pair_merges",
+          "line": 112,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.SharedVariableExample.mismatching_pair_is_contradictory",
+          "line": 116,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.SharedVariableFamily.pair_vars",
+          "line": 138,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.SharedVariableFamily.restrict_none_assigned",
+          "line": 152,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.SharedVariableFamily.filterMap_eq_self",
+          "line": 166,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.SharedVariableFamily.ungate",
+          "line": 173,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.SharedVariableFamily.pair_step",
+          "line": 201,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.SharedVariableFamily.total_tasks",
+          "line": 225,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ResidualSubsumption.entails_of_clause_subsumption",
+          "line": 244,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.ResidualSubsumption.discard_entailed_branch",
+          "line": 253,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.ResidualSubsumption.patterns_eq_of_entails",
+          "line": 276,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound"
+          ]
+        },
+        {
+          "name": "SatBoundary.SharedCircuits.factor_shared_guard",
+          "line": 291,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.SharedCircuits.gated_group_is_true",
+          "line": 304,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.SharedCircuits.split_bool",
+          "line": 313,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.HiddenSelectors.eliminate_selectors",
+          "line": 333,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.HiddenSelectors.compilePairs_correct",
+          "line": 375,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.HiddenSelectors.compilePairs_gates",
+          "line": 384,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.SharedCircuits.factor_independent_constraint",
+          "line": 402,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.SharedCircuits.shared_choice_is_necessary",
+          "line": 411,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.SharedCircuits.one_value_for_both_iff",
+          "line": 428,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.SharedCircuits.input_cannot_share_both_values",
+          "line": 437,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.InputCache.keys_length",
+          "line": 455,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.InputCache.keys_nodup",
+          "line": 460,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ResidualCache.residualKey_injective",
+          "line": 484,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ResidualCache.distinct_residual_keys",
+          "line": 495,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.AdaptiveOrdering.full_expansion_leaves",
+          "line": 518,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.AdaptiveOrdering.split_on_chosen_variable",
+          "line": 526,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.prune_by_learned_clause",
+          "line": 552,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.cached_unsat_after_learning",
+          "line": 564,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.satisfies_rename_iff",
+          "line": 583,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.prune_by_renamed_cache",
+          "line": 600,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.mem_mapImages",
+          "line": 622,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.length_flatMap_constant",
+          "line": 630,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.mapImages_length",
+          "line": 638,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.unitCacheHit_iff",
+          "line": 663,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.unitCacheHit_unsat",
+          "line": 683,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "example : unitCacheHit binaryConflict = false",
+          "line": 705,
+          "kind": "example"
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.binaryConflict_unsat",
+          "line": 707,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ImplicationCache.path_sound",
+          "line": 733,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ImplicationCache.cycle_unsat",
+          "line": 748,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ImplicationCache.padded_binary_conflict_unsat",
+          "line": 759,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ImplicationCache.learn_common_clause",
+          "line": 791,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ImplicationCache.learn_resolvent",
+          "line": 818,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ImplicationCache.normalized_clause_codes",
+          "line": 839,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.learn_preserves_models",
+          "line": 856,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.same_models_after_learning",
+          "line": 870,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.sameModels_false_iff_unsat",
+          "line": 887,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.subsumesCNF_sound",
+          "line": 911,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.mutual_subsumption_sound",
+          "line": 919,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.hiddenUnit_same_models",
+          "line": 927,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "example : subsumesCNF hiddenUnit forcedUnit = false",
+          "line": 933,
+          "kind": "example"
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.merge_via_learned_subsumption",
+          "line": 945,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.hiddenUnit_merge_after_learning",
+          "line": 954,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.positive_clause_cannot_drop_variable",
+          "line": 973,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ConflictCaching.distinct_progress_budget",
+          "line": 992,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.InputCache.mem_keys_iff",
+          "line": 1004,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.InputCache.fixed_key_width_lower_bound",
+          "line": 1016,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.AdaptiveOrdering.dense_boundary",
+          "line": 1044,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.AdaptiveOrdering.set_pure_literal",
+          "line": 1068,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "example : ∀ v : Fin 3, ∀ polarity : Bool,",
+          "line": 1096,
+          "kind": "example"
+        },
+        {
+          "name": "example : paddedConflict.all (fun c => c.length == 3) = true",
+          "line": 1099,
+          "kind": "example"
+        },
+        {
+          "name": "SatBoundary.ImplicationCache.learn_binary_conflict_from_padded",
+          "line": 1102,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ImplicationCache.hiddenChain_unsat",
+          "line": 1126,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ImplicationCache.learned_path_conflict",
+          "line": 1159,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.ImplicationCache.matched_feature_scores",
+          "line": 1180,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.TaskBound.mem_keys_of_length",
+          "line": 1192,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.TaskBound.frontier_length_le",
+          "line": 1201,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.TaskBound.children_length",
+          "line": 1229,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.TaskBound.sum_le_length_mul",
+          "line": 1238,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.TaskBound.fixed_order_task_bound",
+          "line": 1251,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatBoundary.SharedVariableExample.delayed_merge",
+          "line": 1283,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.AdaptiveOrdering.equality_block_delays_merge",
+          "line": 1297,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.AdaptiveOrdering.equality_block_merges_at_end",
+          "line": 1308,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.AdaptiveOrdering.xor_one_choice_stalls",
+          "line": 1323,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatBoundary.AdaptiveOrdering.xor_two_choices_merge",
+          "line": 1327,
+          "kind": "theorem",
+          "axioms": []
+        }
+      ]
+    },
+    {
+      "group": "Search and certified solvers",
+      "module": "SatNeuralReduction",
+      "title": "Total-work accounting",
+      "summary": "Correctness, polynomial phase count, polynomial phase cost, and complete cost accounting imply a polynomial total-work bound for the modeled run.",
+      "declarations": [
+        {
+          "name": "SatNeuralReduction.sum_le_count_mul",
+          "line": 28,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralReduction.checked_reduction",
+          "line": 38,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralReduction.probes_from_expanded_misses",
+          "line": 65,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralReduction.phase_work_model",
+          "line": 73,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Search and certified solvers",
+      "module": "SatNeuralCache",
+      "title": "Adaptive splitting and exact caching",
+      "summary": "Checks residual restriction, cache accounting, exponential exact keys for the selector family, and a conditional polynomial bound for bounded-width retained states.",
+      "declarations": [
+        {
+          "name": "SatNeuralCache.varIndex_injective",
+          "line": 27,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.residual_is_restriction",
+          "line": 64,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.residual_width",
+          "line": 76,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.root_size",
+          "line": 91,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.residual_unsat",
+          "line": 107,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.markerEq",
+          "line": 119,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.markerMem",
+          "line": 123,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.residual_injective",
+          "line": 143,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.mem_openSlots",
+          "line": 166,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.fewerSlots",
+          "line": 170,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.setAgrees",
+          "line": 200,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.reachesUnderPolicy",
+          "line": 207,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.reachesComplete",
+          "line": 236,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.exponentialKeys",
+          "line": 242,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.sumBound",
+          "line": 265,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.rootInputSize",
+          "line": 275,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.noPolynomialKeyBound",
+          "line": 294,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.CacheRun.accounting",
+          "line": 330,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.CacheRun.totalWork",
+          "line": 359,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.whereEveryProbeCosts",
+          "line": 367,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.exponentialCacheWork",
+          "line": 376,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.codePoolSize",
+          "line": 394,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatNeuralCache.boundedWidthCacheWork",
+          "line": 411,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Search and certified solvers",
+      "module": "SatRenamingCache",
+      "title": "Components and variable renaming",
+      "summary": "Disjoint components and sign-preserving renamings preserve satisfiability. Selector-first search on the anchored connected family still uses exponentially many exact renaming keys.",
+      "declarations": [
+        {
+          "name": "SatRenamingCache.actualResidual",
+          "line": 63,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.connected",
+          "line": 82,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.residualWidth",
+          "line": 121,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.unsatisfiable",
+          "line": 143,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.degreeCons",
+          "line": 159,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatRenamingCache.degreeAppend",
+          "line": 162,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.degreeFlatMap",
+          "line": 166,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.sumSingle",
+          "line": 173,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.sumZeros",
+          "line": 185,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatRenamingCache.tagNegDegree",
+          "line": 191,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.tagAnchorPosDegree",
+          "line": 213,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.blockNegDegree",
+          "line": 236,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.blockAnchorPosDegree",
+          "line": 257,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.tailNegBound",
+          "line": 271,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.anchorNeg",
+          "line": 275,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.anchorPos",
+          "line": 292,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.notAnchorSmall",
+          "line": 306,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.permFlatten",
+          "line": 356,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.innerPermFlatten",
+          "line": 366,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatRenamingCache.formulaRenamingPreservesOccurrences",
+          "line": 372,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.componentSatisfiable",
+          "line": 390,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.innerPermSatisfies",
+          "line": 412,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.formulaRenamingSatisfiable",
+          "line": 435,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.mapCount",
+          "line": 467,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.residualsDistinctUnderRenaming",
+          "line": 484,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.connectedResidualsClauseBound",
+          "line": 531,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.exponentialRenamedKeys",
+          "line": 563,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatRenamingCache.exponentialRenamedProbes",
+          "line": 585,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Search and certified solvers",
+      "module": "SatAdaptiveCache",
+      "title": "Conflict-first and pigeonhole shortcuts",
+      "summary": "Conflict-first splitting closes the anchored example in both branches. Functional pigeonhole row choices share a smaller renamed grid, with n(n+1)/2 choices in the merged row model.",
+      "declarations": [
+        {
+          "name": "SatAdaptiveCache.conflictFirstUnits",
+          "line": 12,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatAdaptiveCache.restrictGrid",
+          "line": 32,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatAdaptiveCache.relabelHoles",
+          "line": 83,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatAdaptiveCache.swapHole_involutive",
+          "line": 104,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatAdaptiveCache.restrictAnyHole",
+          "line": 119,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatAdaptiveCache.zeroHoleConflict",
+          "line": 132,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatAdaptiveCache.mergedRowBranches_exact",
+          "line": 143,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Search and certified solvers",
+      "module": "SatCacheFrontier",
+      "title": "Adaptive frontier criterion",
+      "summary": "A full depth-d prefix with pairwise non-isomorphic frontier residuals requires at least 2^d keys. The theorem assumes survival and separation.",
+      "declarations": [
+        {
+          "name": "SatCacheFrontier.FullPrefix.frontier_length",
+          "line": 15,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatCacheFrontier.frontierCacheLowerBound",
+          "line": 26,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Search and certified solvers",
+      "module": "SatLogWidth",
+      "title": "SAT with a supplied narrow decomposition",
+      "summary": "Bag-key consistency and table correctness yield a correct SAT decider for valid decompositions and a polynomial work bound under logarithmic width in the stated model.",
+      "declarations": [
+        {
+          "name": "SatLogWidth.readback_spec",
+          "line": 17,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.sum_twos",
+          "line": 26,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.rows_length",
+          "line": 32,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.rows_cover",
+          "line": 41,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.compatible_spec",
+          "line": 89,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.agrees_of_map_eq",
+          "line": 114,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.key_sound",
+          "line": 127,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.formula_covered",
+          "line": 136,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.holds_transport",
+          "line": 150,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatLogWidth.table_spec",
+          "line": 156,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.decideSAT_spec",
+          "line": 211,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.table_length_le",
+          "line": 228,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.slots_le",
+          "line": 254,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.log_width_work",
+          "line": 290,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "example (value : Bool) : valid (exampleTree value)",
+          "line": 314,
+          "kind": "example"
+        },
+        {
+          "name": "example : decideSAT (exampleTree true) = true",
+          "line": 317,
+          "kind": "example"
+        },
+        {
+          "name": "example : decideSAT (exampleTree false) = false",
+          "line": 318,
+          "kind": "example"
+        }
+      ]
+    },
+    {
+      "group": "Search and certified solvers",
+      "module": "SatDecompositionChecker",
+      "title": "Checking decomposition certificates",
+      "summary": "Executable checks verify coverage, overlap, tree validity, and the width cap. Accepted instances return a correct answer, and overlap keys compare shared assignments.",
+      "declarations": [
+        {
+          "name": "SatLogWidth.checkCovered_spec",
+          "line": 11,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.checkOverlap_spec",
+          "line": 15,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.checkTree_spec",
+          "line": 35,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.checkDecomposition_spec",
+          "line": 47,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.checkedSAT_spec",
+          "line": 55,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.overlapKey_spec",
+          "line": 71,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "example : checkedSAT [[(1, true)], [(1, false)]] (exampleTree false) 1 = some false",
+          "line": 80,
+          "kind": "example"
+        },
+        {
+          "name": "example : checkedSAT [[(1, true)]] (exampleTree false) 1 = none",
+          "line": 81,
+          "kind": "example"
+        },
+        {
+          "name": "example : checkedSAT (formula (exampleTree false)) (exampleTree false) 0 = none",
+          "line": 82,
+          "kind": "example"
+        },
+        {
+          "name": "example : checkTree (.node [] [] (exampleTree true) (exampleTree false)) = false",
+          "line": 83,
+          "kind": "example"
+        },
+        {
+          "name": "example : checkTree (.node [] [[(1, true)]] .empty .empty) = false",
+          "line": 84,
+          "kind": "example"
+        }
+      ]
+    },
+    {
+      "group": "Search and certified solvers",
+      "module": "SatIndexedJoin",
+      "title": "Deterministic trie-indexed joins",
+      "summary": "Trie lookup and indexed joins agree with the ordinary table semantics. The stated operation-count model stays polynomial at logarithmic width.",
+      "declarations": [
+        {
+          "name": "SatLogWidth.BitTrie.contains_insert",
+          "line": 31,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitTrie.contains_build",
+          "line": 48,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.indexed_match",
+          "line": 71,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.indexedTable_eq",
+          "line": 84,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.checkedIndexedSAT_eq",
+          "line": 97,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitTrie.lookupSteps_le",
+          "line": 111,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitTrie.insertSteps_eq",
+          "line": 130,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.overlapKey_length_le",
+          "line": 137,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.bag_le_width",
+          "line": 151,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.indexedSlots_le",
+          "line": 156,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.indexed_log_width_work",
+          "line": 184,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "example : checkedIndexedSAT (formula (exampleTree true)) (exampleTree true) 1 = some true",
+          "line": 202,
+          "kind": "example"
+        },
+        {
+          "name": "example : checkedIndexedSAT (formula (exampleTree false)) (exampleTree false) 1 = some false",
+          "line": 203,
+          "kind": "example"
+        },
+        {
+          "name": "example : checkedIndexedSAT [] (exampleTree true) 1 = none",
+          "line": 204,
+          "kind": "example"
+        }
+      ]
+    },
+    {
+      "group": "Search and certified solvers",
+      "module": "SatCheckerCost",
+      "title": "Checker bit-cost accounting",
+      "summary": "Bounds support, membership, overlap, and clause-permutation check costs in terms of encoded dimensions under the stated cost model.",
+      "declarations": [
+        {
+          "name": "SatLogWidth.clauseCount_le_cells",
+          "line": 15,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.literalCount_le_cells",
+          "line": 20,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.support_le_cells",
+          "line": 31,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.cnfCells_append",
+          "line": 38,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.placedCells_le",
+          "line": 43,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.memberVisits_le",
+          "line": 55,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.overlapSlots_le",
+          "line": 66,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.bagCells",
+          "line": 85,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.nodeSlots_le",
+          "line": 90,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.treeCheckSlots_le",
+          "line": 113,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.permutationVisits_le",
+          "line": 143,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.permutationCharge_le",
+          "line": 161,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.checkerSlots_le",
+          "line": 175,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.checker_bit_bound",
+          "line": 199,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Search and certified solvers",
+      "module": "SatEncodedCost",
+      "title": "Packet decoding and composed costs",
+      "summary": "Checks the packet encoder and decoder, canonical round-trip, sound execution on checked packets, and conditional encoded checker-plus-trie costs.",
+      "declarations": [
+        {
+          "name": "SatLogWidth.Encoded.getNat_put",
+          "line": 23,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.Encoded.getList_put",
+          "line": 56,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.Encoded.getLit_put",
+          "line": 83,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.Encoded.getCNF_put",
+          "line": 92,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.Encoded.getTree_put",
+          "line": 115,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.Encoded.putList_length_ge",
+          "line": 137,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.Encoded.putList_count_le",
+          "line": 147,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.Encoded.cnfCells_eq",
+          "line": 153,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.Encoded.cnfBits_ge",
+          "line": 159,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.Encoded.treeBits_ge",
+          "line": 165,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.Encoded.nodes_le_cells",
+          "line": 175,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.Encoded.decode_encode",
+          "line": 196,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.Encoded.decode_canonical",
+          "line": 218,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.Encoded.run_encode",
+          "line": 248,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.Encoded.run_sound",
+          "line": 254,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.Encoded.packet_bit_bound",
+          "line": 278,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "example : (decode [false, false, false, true]).isNone = true",
+          "line": 324,
+          "kind": "example"
+        },
+        {
+          "name": "example : (decode [true, true]).isNone = true",
+          "line": 325,
+          "kind": "example"
+        }
+      ]
+    },
+    {
+      "group": "Search and certified solvers",
+      "module": "SatBitMachine",
+      "title": "Staged bit-machine primitives",
+      "summary": "Checks simulation of numeral parsing, matching and trie lookup, and equality of the staged input/check/join pipeline with encoded execution. Fuel is bounded under the stated call budgets.",
+      "declarations": [
+        {
+          "name": "SatLogWidth.BitMachine.fromRev_append",
+          "line": 52,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.parseDigits_value",
+          "line": 63,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.numeral_tape_sim",
+          "line": 86,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.numeral_sim",
+          "line": 110,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.match_sim",
+          "line": 134,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.trie_lookup_sim",
+          "line": 167,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.machineNat_eq",
+          "line": 193,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.readTree_eq",
+          "line": 216,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.eqBits_eq",
+          "line": 234,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.machineDecode_eq",
+          "line": 246,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.putNat_injective",
+          "line": 250,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.member_eq",
+          "line": 259,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.checkTreeUsing_eq",
+          "line": 283,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.clauseBits_injective",
+          "line": 289,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.clauseBEq_eq",
+          "line": 302,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.machineCheck_eq",
+          "line": 315,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.machineLookup_eq",
+          "line": 323,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.machineTable_eq",
+          "line": 339,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.stagedRun_eq",
+          "line": 350,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatLogWidth.BitMachine.dispatchFuel_le",
+          "line": 374,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Resolution, RUP, and DRAT",
+      "module": "SatResolutionCache",
+      "title": "Transporting cached resolution proofs",
+      "summary": "Renaming, lifting, split refutations, and guarded cache expansion produce valid resolution derivations under the model’s compatibility assumptions.",
+      "declarations": [
+        {
+          "name": "SatResolutionCache.rename_subset",
+          "line": 24,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCache.transport",
+          "line": 32,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCache.transport_refutation",
+          "line": 45,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCache.liftGuard",
+          "line": 54,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCache.liftRefutation",
+          "line": 87,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCache.restrict_covered",
+          "line": 97,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCache.liftRestrictedRefutation",
+          "line": 118,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCache.learnFromCache",
+          "line": 127,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCache.splitRefutation",
+          "line": 139,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCache.expandInputs",
+          "line": 157,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCache.expandCache",
+          "line": 179,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Resolution, RUP, and DRAT",
+      "module": "SatResolutionDag",
+      "title": "Resolution DAG compilation",
+      "summary": "Checks guarded proof sharing, exponential guard families, support accounting, subsumption, and compilation to resolution.",
+      "declarations": [
+        {
+          "name": "SatResolutionDag.Step.mono",
+          "line": 22,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatResolutionDag.Trace.append",
+          "line": 28,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.translated_subset",
+          "line": 38,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.resolve_subset",
+          "line": 46,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.translateStep",
+          "line": 56,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.translateTrace",
+          "line": 72,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.cacheBlock",
+          "line": 90,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.restrictionCovers",
+          "line": 102,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.compile",
+          "line": 138,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.compileRefutation",
+          "line": 165,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.Trace.removeDuplicates",
+          "line": 173,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.Trace.boundBySupport",
+          "line": 202,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.Trace.removeSubsumed",
+          "line": 211,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.Trace.removeSubsumedRefutation",
+          "line": 241,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.Trace.toPlain",
+          "line": 263,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.compilePlainRefutation",
+          "line": 298,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.GuardFamily.subset_iff",
+          "line": 310,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.GuardFamily.assignments_length",
+          "line": 330,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.GuardFamily.assignments_nodup",
+          "line": 335,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.GuardFamily.oneLine",
+          "line": 357,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.GuardFamily.containsFalse",
+          "line": 367,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.GuardFamily.coversConflict",
+          "line": 376,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.GuardFamily.replay",
+          "line": 391,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDag.GuardFamily.exponentialGuards",
+          "line": 403,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Resolution, RUP, and DRAT",
+      "module": "SatResolutionSlice",
+      "title": "Trimming replay guards",
+      "summary": "Slices the replay using guard witnesses, removes weakening from refutations, and transfers resolution lower bounds through the replay budget.",
+      "declarations": [
+        {
+          "name": "SatResolutionSlice.Step.dependencies",
+          "line": 8,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.slice",
+          "line": 28,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.sliceRefutation",
+          "line": 60,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.filterCover",
+          "line": 76,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.relevantGuard_false",
+          "line": 86,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.replayRelevant",
+          "line": 104,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.replaySliced",
+          "line": 120,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.unassignedWitnesses",
+          "line": 140,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.sublists_length",
+          "line": 160,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.sublist_mem",
+          "line": 166,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.linePool_length",
+          "line": 178,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.linePool_mem",
+          "line": 187,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.BoundedReplay.traceAndSupport",
+          "line": 212,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.boundedReplay_refutation",
+          "line": 237,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.pivotAbsent",
+          "line": 257,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.stripPivot",
+          "line": 264,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.removeWeakening",
+          "line": 274,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.removeWeakeningRefutation",
+          "line": 314,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.boundedReplayPure",
+          "line": 322,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.lowerBoundTransfers",
+          "line": 332,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionSlice.paddedHitsCollapse",
+          "line": 342,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Resolution, RUP, and DRAT",
+      "module": "SatResolutionParameters",
+      "title": "Replay trade-offs",
+      "summary": "Checks exact constrained-cache counts and how ordinary clauses, renamed bodies, and guard footprint enter the A + (M+1)·2^s budget.",
+      "declarations": [
+        {
+          "name": "SatResolutionParameters.negative_nodup",
+          "line": 14,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.negative_only",
+          "line": 20,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.filter_ne_length",
+          "line": 27,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.Shape.next",
+          "line": 42,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.baseShape",
+          "line": 48,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.resolventShape",
+          "line": 54,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.traceShape",
+          "line": 77,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.pureLowerBound",
+          "line": 88,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.replayTradeoff",
+          "line": 94,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.excludesFixedBudgets",
+          "line": 102,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.allTrueResidual",
+          "line": 116,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.fixedHitFootprint",
+          "line": 133,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.negative_succ",
+          "line": 150,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.ordinaryPrefix",
+          "line": 156,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.ordinaryRefutation",
+          "line": 186,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.pureExact",
+          "line": 192,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.prefixAssigned",
+          "line": 203,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.trimmedStepGuard",
+          "line": 208,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.keepNextNegative",
+          "line": 218,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.cachePrefix",
+          "line": 229,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.cacheRefutation",
+          "line": 271,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.rename_id",
+          "line": 277,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionParameters.singleHitRefutation",
+          "line": 286,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Resolution, RUP, and DRAT",
+      "module": "SatResolutionPigeonhole",
+      "title": "Unary pigeonhole encoding and transfer",
+      "summary": "Checks input size and unsatisfiability, and transfers all-line resolution lower bounds to replay budgets after accounting for input clauses.",
+      "declarations": [
+        {
+          "name": "SatResolutionPigeonhole.flatMap_length",
+          "line": 30,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionPigeonhole.flattened_length",
+          "line": 40,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionPigeonhole.inputSize",
+          "line": 49,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionPigeonhole.var_injective_on_holes",
+          "line": 71,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionPigeonhole.pair_mem",
+          "line": 82,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionPigeonhole.unsatisfiable",
+          "line": 102,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionPigeonhole.transfer",
+          "line": 156,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionPigeonhole.superpolynomialReplay",
+          "line": 175,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Resolution, RUP, and DRAT",
+      "module": "SatResolutionCritical",
+      "title": "Critical assignments and greedy restrictions",
+      "summary": "Checks the pigeonhole width bottleneck, preservation under restrictions, and decay of tracked wide lines.",
+      "declarations": [
+        {
+          "name": "SatResolutionCritical.criticalExists",
+          "line": 27,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.Critical.swapOmitted",
+          "line": 45,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.emptyBad",
+          "line": 75,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.edgeOfSwap",
+          "line": 81,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.mem_badRows",
+          "line": 111,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.mem_goodRows",
+          "line": 116,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.rows_partition",
+          "line": 121,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.picked_spec",
+          "line": 138,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.allEdges",
+          "line": 143,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.widthFromBadRows",
+          "line": 189,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.expandLiteral_correct",
+          "line": 214,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.expand_correct",
+          "line": 253,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.resolutionSound",
+          "line": 264,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.badResolution",
+          "line": 278,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.divModVar",
+          "line": 293,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.initialBad",
+          "line": 301,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.initialBadCount",
+          "line": 348,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.badCountResolution",
+          "line": 374,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.emptyBadCount",
+          "line": 387,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.bottleneck",
+          "line": 398,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.pigeonholeWideLine",
+          "line": 427,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.sumMapAdd",
+          "line": 445,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.sumIndicators",
+          "line": 451,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.doubleCount",
+          "line": 458,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.sumLower",
+          "line": 473,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.sumUpper",
+          "line": 483,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.greedyEdge",
+          "line": 496,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.restrictEdges_correct",
+          "line": 546,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCritical.greedyRestriction",
+          "line": 583,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Resolution, RUP, and DRAT",
+      "module": "SatResolutionRestriction",
+      "title": "Exponential pigeonhole resolution bound",
+      "summary": "Checks full-DAG restrictions and derives exponential and superpolynomial pure-resolution and corresponding replay bounds on unary pigeonhole formulas.",
+      "declarations": [
+        {
+          "name": "SatResolutionRestriction.insert_ne",
+          "line": 10,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.delete_insert",
+          "line": 14,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.insert_delete",
+          "line": 19,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.insert_lt",
+          "line": 24,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.delete_lt",
+          "line": 29,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.liftCritical",
+          "line": 41,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.reduceWellFormed",
+          "line": 108,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.reduceTruth",
+          "line": 126,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.Dag.add",
+          "line": 182,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.restrictDag",
+          "line": 195,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.restrictRepeated",
+          "line": 234,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.Plan.empty",
+          "line": 244,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.restrictRefutation",
+          "line": 250,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.expandWellFormed",
+          "line": 263,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.fromPure",
+          "line": 283,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.pureRefutationRestricts",
+          "line": 300,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.reject_some",
+          "line": 327,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatResolutionRestriction.restrictBase",
+          "line": 330,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.mem_badList",
+          "line": 349,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.badListNodup",
+          "line": 361,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.badListInference",
+          "line": 366,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.parentCount",
+          "line": 380,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.baseSmall",
+          "line": 391,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.dagBottleneck",
+          "line": 409,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.dagWideLine",
+          "line": 433,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.initialBaseGood",
+          "line": 458,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.mem_grid",
+          "line": 481,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.gridLength",
+          "line": 493,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.nodupMap",
+          "line": 501,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.gridNodup",
+          "line": 507,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.dagGridWideLine",
+          "line": 525,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.reduceWidth",
+          "line": 558,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.wideLines_length",
+          "line": 594,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.wideMem",
+          "line": 598,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.countAfterRestriction",
+          "line": 609,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.discardBlockPositive",
+          "line": 662,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.countPositive",
+          "line": 665,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.greedyStep",
+          "line": 679,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.runGreedy",
+          "line": 725,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.exponentialCount",
+          "line": 741,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.reduceTo",
+          "line": 779,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.refutationExponentialWith",
+          "line": 790,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.refutationExponential",
+          "line": 823,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.pigeonholeExponentialOfLe",
+          "line": 828,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.pigeonholeExponential",
+          "line": 835,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.pigeonholeReplayExponential",
+          "line": 841,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.pairsQuadratic",
+          "line": 849,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.sizeCubic",
+          "line": 858,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.lePowerTwo",
+          "line": 876,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.squareLePowerTwo",
+          "line": 884,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.polynomialVsExponential",
+          "line": 898,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.pigeonholeSuperpolynomialResolution",
+          "line": 942,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRestriction.pigeonholeSuperpolynomialReplay",
+          "line": 950,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Resolution, RUP, and DRAT",
+      "module": "SatResolutionStrong",
+      "title": "Bounded-fan-in semantic proofs",
+      "summary": "Extends the pigeonhole bound to the stated semantic inference rules, functionality and onto axioms, and selected growing fan-in. Unbounded fan-in permits a one-line semantic refutation.",
+      "declarations": [
+        {
+          "name": "SatResolutionStrong.criticalOfBoolean",
+          "line": 35,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionStrong.ClauseDagWith.addBoolean",
+          "line": 50,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionStrong.expandDag",
+          "line": 56,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionStrong.baseWithExtras",
+          "line": 79,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionStrong.strongerExponentialWith",
+          "line": 92,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionStrong.strongerExponential",
+          "line": 115,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionStrong.distinctPair",
+          "line": 130,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionStrong.functionalityValid",
+          "line": 143,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionStrong.ontoValid",
+          "line": 156,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionStrong.functionalOntoExponentialWith",
+          "line": 166,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionStrong.functionalOntoExponential",
+          "line": 175,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionStrong.holesForFanIn_cubic",
+          "line": 187,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionStrong.growingFanInExponential",
+          "line": 196,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionStrong.unboundedFanInOneLine",
+          "line": 206,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Resolution, RUP, and DRAT",
+      "module": "SatResolutionRup",
+      "title": "RUP propagation budget",
+      "summary": "Compiles RUP to pure resolution and back with matching budgets when propagation steps are counted as specified. The pigeonhole propagation lower bound follows.",
+      "declarations": [
+        {
+          "name": "SatResolutionRup.flip_flip",
+          "line": 15,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatResolutionRup.consistentCons",
+          "line": 38,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRup.Propagates.consistent",
+          "line": 53,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRup.notTautOfSubset",
+          "line": 62,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatResolutionRup.represented",
+          "line": 71,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatResolutionRup.resolveRejected",
+          "line": 76,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRup.unwind",
+          "line": 89,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRup.compile",
+          "line": 130,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRup.compileRefutation",
+          "line": 161,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRup.coveredByPivot",
+          "line": 171,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRup.learnResolvent",
+          "line": 180,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRup.fromPure",
+          "line": 212,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRup.equalBudget",
+          "line": 223,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRup.pigeonholeRupExponential",
+          "line": 235,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRup.pigeonholeRupSuperpolynomial",
+          "line": 243,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Resolution, RUP, and DRAT",
+      "module": "SatResolutionRupAdditions",
+      "title": "RUP additions with fresh variables",
+      "summary": "Projects out fresh variables and proves an exponential pigeonhole clause-addition lower bound for RUP.",
+      "declarations": [
+        {
+          "name": "SatResolutionRupAdditions.mem_keep",
+          "line": 24,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.keepSubset",
+          "line": 28,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.survivalSubset",
+          "line": 34,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatResolutionRupAdditions.survivesCons",
+          "line": 38,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.keepCons",
+          "line": 46,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.dropCons",
+          "line": 50,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.rejectProjection",
+          "line": 54,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.projectedMem",
+          "line": 68,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.projectWitness",
+          "line": 74,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.projectPropagation",
+          "line": 89,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.projectConflict",
+          "line": 133,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.propagatedVariablesNodup",
+          "line": 144,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.propagatedInRange",
+          "line": 164,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.projectedPropagationBudget",
+          "line": 176,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.keepTautological",
+          "line": 185,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.keepNonTautological",
+          "line": 197,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.projectTrace",
+          "line": 215,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.pairEndpoints",
+          "line": 255,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.varInRange",
+          "line": 266,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.pigeonholeLiteralBound",
+          "line": 273,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.projectPigeonhole",
+          "line": 287,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.pigeonholeAdditionProduct",
+          "line": 309,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.squareStep",
+          "line": 319,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.vocabularyGrowth",
+          "line": 325,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionRupAdditions.pigeonholeAdditionExponential",
+          "line": 344,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Resolution, RUP, and DRAT",
+      "module": "SatResolutionDrat",
+      "title": "RAT soundness and projection limit",
+      "summary": "Checks satisfiability preservation and projection for retained pivots. A checked fresh-pivot example breaks unrestricted projection.",
+      "declarations": [
+        {
+          "name": "SatResolutionDrat.falsifiesCons",
+          "line": 36,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDrat.flipFalse",
+          "line": 44,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDrat.propagationSound",
+          "line": 49,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDrat.rupSound",
+          "line": 62,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDrat.repairOnlyLosesComplement",
+          "line": 81,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDrat.ratPreservesSatisfiability",
+          "line": 95,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDrat.dratPreservesSatisfiability",
+          "line": 121,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDrat.projectRup",
+          "line": 140,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDrat.asymmetricSurvives",
+          "line": 146,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDrat.keepAsymmetric",
+          "line": 154,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDrat.projectRatOn",
+          "line": 165,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDrat.vacuousRat",
+          "line": 177,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatResolutionDrat.pivotAbsent",
+          "line": 184,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatResolutionDrat.extensionRat",
+          "line": 192,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDrat.asymmetricBlocked",
+          "line": 202,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDrat.introduceAnd",
+          "line": 217,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDrat.introduceCookGate",
+          "line": 253,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDrat.resolventRup",
+          "line": 294,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDrat.extendedResolutionToDrat",
+          "line": 325,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDrat.pigeonholeDratUpperOfExtended",
+          "line": 334,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionDrat.freshPivotBreaksProjection",
+          "line": 349,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Resolution, RUP, and DRAT",
+      "module": "SatResolutionCook",
+      "title": "Polynomial pigeonhole DRAT refutations",
+      "summary": "Formalizes Cook-style extensions, proves the full unary pigeonhole DRAT construction, and checks exact and quartic addition counts.",
+      "declarations": [
+        {
+          "name": "SatResolutionCook.flip_pos",
+          "line": 20,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatResolutionCook.flip_neg",
+          "line": 21,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatResolutionCook.Has.ofMem",
+          "line": 27,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatResolutionCook.Has.mono",
+          "line": 30,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatResolutionCook.rejectsGuard",
+          "line": 42,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.rejectsUnit",
+          "line": 45,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.addRejected",
+          "line": 49,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatResolutionCook.rejectedAppend",
+          "line": 53,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.UnitPlan.normalize",
+          "line": 63,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.UnitPlan.finish",
+          "line": 95,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.UnitPlan.addReason",
+          "line": 103,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.UnitPlan.addList",
+          "line": 113,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.rowMember",
+          "line": 136,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.rowStep",
+          "line": 140,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.Inputs.mono",
+          "line": 203,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatResolutionCook.collisionAidRup",
+          "line": 212,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.collisionRup",
+          "line": 232,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.nativeFormula",
+          "line": 286,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.oldRows",
+          "line": 291,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.collisionJobMem",
+          "line": 296,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.oldCollisions",
+          "line": 301,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.pairBounds",
+          "line": 314,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.collisionJobsValid",
+          "line": 330,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.gateMember",
+          "line": 344,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.gateFresh",
+          "line": 348,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.addGates",
+          "line": 360,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.addCollisions",
+          "line": 397,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.addRows",
+          "line": 418,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.oldVarBound",
+          "line": 435,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.gridFresh",
+          "line": 441,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.reduceGrid",
+          "line": 462,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.twicePairs",
+          "line": 518,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.roundCostExact",
+          "line": 534,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.refuteGrid",
+          "line": 550,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.pigeonholeDrat",
+          "line": 564,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.additionCountClosed",
+          "line": 574,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatResolutionCook.additionCountQuartic",
+          "line": 585,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Tseitin search and canonical keys",
+      "module": "SatTseitinCache",
+      "title": "Cycle collisions on a rigid graph",
+      "summary": "Checks parity restriction, independent forest charges, Frucht graph rigidity, and a same-label CNF collision after unit propagation.",
+      "declarations": [
+        {
+          "name": "SatTseitinCache.parity_append",
+          "line": 18,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinCache.restrictParity",
+          "line": 29,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinCache.leafPropagates",
+          "line": 40,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinCache.parity_zero",
+          "line": 48,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinCache.triangle_zero",
+          "line": 55,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinCache.triangle_cache_collision",
+          "line": 62,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinCache.foldAbsent",
+          "line": 77,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinCache.pivotOrder_injective",
+          "line": 93,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinCache.labelledCharges_count",
+          "line": 125,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinCache.baseColors",
+          "line": 174,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinCache.refinementCertificate",
+          "line": 177,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinCache.distinctFinalColors",
+          "line": 185,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinCache.fruchtRigid",
+          "line": 191,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinCache.explored_sound",
+          "line": 240,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinCache.connectedCertificate",
+          "line": 254,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinCache.fruchtRemainingConnected",
+          "line": 259,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinCache.fruchtCNFCollision",
+          "line": 295,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatTseitinCache.noResidualUnitsOrConflict",
+          "line": 304,
+          "kind": "theorem",
+          "axioms": []
+        }
+      ]
+    },
+    {
+      "group": "Tseitin search and canonical keys",
+      "module": "SatTseitinGirth",
+      "title": "Girth and labelled charge equality",
+      "summary": "Two assignments on a fixed edge set collide in labelled charges exactly when their disagreement has even degree everywhere. Checks the below-distance count and a six-cycle CNF collision.",
+      "declarations": [
+        {
+          "name": "SatTseitinGirth.disagreement_sublist",
+          "line": 13,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinGirth.disagreement_empty",
+          "line": 28,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinGirth.disagreement_parity",
+          "line": 47,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinGirth.charge_collision_iff",
+          "line": 83,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinGirth.collision_requires_distance",
+          "line": 102,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinGirth.below_distance_injective",
+          "line": 113,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinGirth.below_distance_count",
+          "line": 125,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinGirth.walk_boundary",
+          "line": 151,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatTseitinGirth.closed_walk_even",
+          "line": 165,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinGirth.fixtureCNFCollision",
+          "line": 201,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatTseitinGirth.fixtureResidualStable",
+          "line": 205,
+          "kind": "theorem",
+          "axioms": []
+        }
+      ]
+    },
+    {
+      "group": "Tseitin search and canonical keys",
+      "module": "SatTseitinExpansion",
+      "title": "Surviving odd components",
+      "summary": "Checks the expansion-based majority component, odd-preserving bridge choices, an exponential history count with partition accounting, and its loss under grouping.",
+      "declarations": [
+        {
+          "name": "SatTseitinExpansion.expansionSum",
+          "line": 12,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinExpansion.giantExists",
+          "line": 26,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinExpansion.outsideBudget",
+          "line": 40,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinExpansion.keepOddAcrossBridge",
+          "line": 49,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinExpansion.keepOddAcrossNonbridge",
+          "line": 56,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatTseitinExpansion.cutSum",
+          "line": 60,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinExpansion.nonbridgeDeletionBudget",
+          "line": 74,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinExpansion.HistoryPrefix.leavesLower",
+          "line": 101,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinExpansion.historiesBeforeCaching",
+          "line": 115,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinExpansion.HistoryPrefix.minForks_mem",
+          "line": 127,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinExpansion.exponentialHistoriesFromPartitions",
+          "line": 145,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinExpansion.sumBound",
+          "line": 153,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinExpansion.collisionBudget",
+          "line": 165,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinExpansion.exponentAfterMerging",
+          "line": 173,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Tseitin search and canonical keys",
+      "module": "SatTseitinFibers",
+      "title": "History multiplicity for an aligned residual",
+      "summary": "Independent retained edge columns limit the aligned class to 2^(k−r) assignments. Checks charge contraction and a conditional bound with an alignment cover.",
+      "declarations": [
+        {
+          "name": "SatTseitinFibers.noHitParity",
+          "line": 23,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinFibers.retainedPivots_independent",
+          "line": 33,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinFibers.recoverSelected",
+          "line": 53,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinFibers.assignmentsComplete",
+          "line": 79,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinFibers.alignedFiberBound",
+          "line": 98,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinFibers.bucketSumBound",
+          "line": 123,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinFibers.canonicalFiberBound",
+          "line": 136,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinFibers.keyCountFromAlignedCovers",
+          "line": 141,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinFibers.xorSum_add",
+          "line": 159,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatTseitinFibers.xorSum_zero",
+          "line": 172,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatTseitinFibers.xorSum_single",
+          "line": 181,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinFibers.collapsedCharge",
+          "line": 200,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Tseitin search and canonical keys",
+      "module": "SatTseitinAlignment",
+      "title": "Deleted edge sets and residual alignments",
+      "summary": "A labelled surviving component leaves only exterior deletion bits unknown. Checks the defect/product bound and a rigid Frucht collision between different deleted edge sets.",
+      "declarations": [
+        {
+          "name": "SatTseitinAlignment.labelledDeletionDetermined",
+          "line": 16,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinAlignment.hiddenEncodingSound",
+          "line": 36,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinAlignment.filterCountUnion",
+          "line": 52,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinAlignment.alignmentDefect",
+          "line": 67,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinAlignment.exteriorBitsFromExpansion",
+          "line": 84,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinAlignment.alignmentClassBound",
+          "line": 98,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinAlignment.fruchtLabelInjective",
+          "line": 129,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinAlignment.insertOrdered_perm",
+          "line": 149,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatTseitinAlignment.orderBy_perm",
+          "line": 159,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatTseitinAlignment.fruchtDifferentCuts",
+          "line": 174,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatTseitinAlignment.fruchtSameCanonicalResidual",
+          "line": 178,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinAlignment.fruchtSortedLiteralPerm",
+          "line": 183,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatTseitinAlignment.fruchtSortedClausePerm",
+          "line": 186,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatTseitinAlignment.fruchtNoPropagation",
+          "line": 189,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatTseitinAlignment.fruchtAlignmentDefect",
+          "line": 198,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinAlignment.fruchtConnectedPaths",
+          "line": 211,
+          "kind": "theorem",
+          "axioms": []
+        }
+      ]
+    },
+    {
+      "group": "Tseitin search and canonical keys",
+      "module": "SatTseitinRobustAlignment",
+      "title": "Robust asymmetry and restricted embeddings",
+      "summary": "Checks the defect-to-moved-support reduction, anchored weighted count, and why that upper estimate alone exhausts the cubic history budget.",
+      "declarations": [
+        {
+          "name": "SatTseitinRobustAlignment.supportFromDefect",
+          "line": 7,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinRobustAlignment.supportFromResidual",
+          "line": 15,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinRobustAlignment.anchoredLength",
+          "line": 46,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinRobustAlignment.anchoredOrderExists",
+          "line": 58,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinRobustAlignment.sumLengths",
+          "line": 91,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinRobustAlignment.extensionsBound",
+          "line": 101,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinRobustAlignment.extensionsCover",
+          "line": 118,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinRobustAlignment.fixedSupportBound",
+          "line": 143,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinRobustAlignment.smallSupportsCover",
+          "line": 183,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinRobustAlignment.smallSupportsSound",
+          "line": 202,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinRobustAlignment.factorWeight",
+          "line": 224,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinRobustAlignment.supportWeightCount",
+          "line": 234,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinRobustAlignment.sumCompare",
+          "line": 249,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinRobustAlignment.actualAlignmentBound",
+          "line": 261,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinRobustAlignment.connectedResidualAlignmentBound",
+          "line": 274,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinRobustAlignment.alignmentAndDeletionBound",
+          "line": 329,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinRobustAlignment.keysWithRobustAlignmentBudget",
+          "line": 340,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinRobustAlignment.supportWeightLower",
+          "line": 353,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinRobustAlignment.cubicEstimateLimit",
+          "line": 371,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Tseitin search and canonical keys",
+      "module": "SatTseitinBoundarySupports",
+      "title": "Boundary constraints and injectivity",
+      "summary": "Rejects infeasible moved supports and gives (d−1)^j embeddings per anchored support. Only the empty support passes through size three on the checked fixture.",
+      "declarations": [
+        {
+          "name": "SatTseitinBoundarySupports.commonNeighborUnique",
+          "line": 9,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.forcedByTwoAnchors",
+          "line": 25,
+          "kind": "theorem",
+          "axioms": []
+        },
+        {
+          "name": "SatTseitinBoundarySupports.forcedByOccupiedNeighbors",
+          "line": 38,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.actualSupportPasses",
+          "line": 58,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.candidatesBound",
+          "line": 110,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.anchorCandidate",
+          "line": 125,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.predecessorCandidate",
+          "line": 133,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.sumLe",
+          "line": 152,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.extensionsBound",
+          "line": 162,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.traceIncluded",
+          "line": 184,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.alignmentsOnSupport",
+          "line": 195,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.withPredecessors_length",
+          "line": 228,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.annotatedTrace",
+          "line": 237,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.anchoredInjectiveBound",
+          "line": 317,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.sumCompare",
+          "line": 341,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.feasibleSupportBound",
+          "line": 353,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.passesB_complete",
+          "line": 368,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.fixtureTableCorrect",
+          "line": 401,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.commonListUnique",
+          "line": 406,
+          "kind": "theorem",
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.fixtureIntersection",
+          "line": 415,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.fixtureSmallSupports",
+          "line": 421,
+          "kind": "theorem",
+          "axioms": [
+            "propext"
+          ]
+        },
+        {
+          "name": "SatTseitinBoundarySupports.fixtureSmallAlignment",
+          "line": 429,
+          "kind": "theorem",
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        }
+      ]
+    }
+  ]
+}

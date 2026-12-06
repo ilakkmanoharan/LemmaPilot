@@ -1,0 +1,475 @@
+# Resolution replay and the pigeonhole principle
+
+The [Lean-verified results catalogue](VERIFIED-RESULTS.md) indexes the checked modules, named theorems, and examples.
+
+Research for the Left to Solve problem `ComplexityTheory.P_ne_NP`.
+
+The replay model turns a refutation built from ordinary steps and cached local
+resolution proofs into ordinary DAG resolution. Its line budget is
+`A + (M + 1) * 2^s`, with `A` ordinary candidate clauses, `M` renamed clause
+bodies, and a common guard footprint of `s` literal occurrences.
+
+The Lean files define the unary pigeonhole CNF for `n+1` pigeons and `n` holes,
+check the row-major variable encoding, count input clause and literal
+occurrences, and prove unsatisfiability. The theorem
+`SatResolutionPigeonhole.transfer` converts any all-line lower bound `L` for
+pure resolution into the replay lower bound `L - inputClauseCount`.
+`SatResolutionPigeonhole.superpolynomialReplay` then proves the
+superpolynomial transfer, including the adjustment for input axiom lines.
+
+The theorem `SatResolutionRestriction.pigeonholeSuperpolynomialResolution`
+discharges that source premise inside Lean. For the formula with `n` holes,
+`pigeonholeExponentialOfLe` gives a lower bound of `2^m` inference lines
+whenever `m ≥ 1` and `144*m ≤ n`. The theorem
+`pigeonholeSuperpolynomialReplay` instantiates the replay transfer using the
+proved source bound. These results concern resolution and this replay model.
+P versus NP remains open.
+
+The proof follows the critical-assignment and restriction approach of
+[Beame and Pitassi](https://homes.cs.washington.edu/~beame/papers/focsclause.pdf)
+to [Haken's lower bound](https://doi.org/10.1016/0304-3975%2885%2990144-6).
+
+## Reproduce
+
+Run `sh check.sh` with Lean 4.33.1 on PATH, or pass the absolute path to Lean as
+the first argument. The check compiles all modules with trust level zero using
+only Lean's bundled Std library. The printed axiom dependencies are
+`propext`, `Classical.choice` where needed, and `Quot.sound`.
+
+- `SatResolutionCache.lean` transports and lifts individual cache proofs.
+- `SatResolutionDag.lean` assembles and shares their proof lines.
+- `SatResolutionSlice.lean` trims guards, bounds the output, and removes weakening.
+- `SatResolutionParameters.lean` gives exact line counts for a smaller unit-propagation family.
+- `SatResolutionPigeonhole.lean` formalizes the unary encoding and the lower-bound transfer.
+
+- `SatResolutionCritical.lean` verifies monotone expansion, the width bottleneck,
+  and the greedy counting inequality.
+- `SatResolutionRestriction.lean` transports the full inference DAG to each
+  smaller grid, preserves the empty clause and the axiom condition, and derives
+  the exponential and superpolynomial bounds.
+
+At a fixed width threshold the greedy restriction removes at least a
+`1/72` fraction of the tracked wide lines in the range used by the proof.
+For every 72 restrictions the surviving count is at most half the initial
+count of that block. The smaller grid still has a wide line by the width
+bottleneck. Reversing the count gives the exponential bound.
+
+## Bounded-fan-in semantic clause proofs
+
+The DAG proof now allows an arbitrary fan-in bound `r`. A derived clause can
+follow by any rule sound on the critical matchings, which includes ordinary
+Boolean semantic entailment from the same premises. The root bound for this
+system is at least `2^m` inference lines when
+`4(r+1)(2r+3)m ≤ n`, where `n` is the number of holes. This specializes to
+`144*m ≤ n` at fan-in three.
+
+`SatResolutionStrong.lean` checks admissibility of the usual functionality
+and onto axioms, the exponential bound with both sets of axioms, and a
+growing-fan-in family. For positive `k), that family allows `k` premises,
+uses at most `12(k+1)^3` holes, and still needs at least `2^k` lines.
+If fan-in can cover the entire input, one semantic inference suffices.
+The bound measures clausal inference lines under the stated fan-in condition.
+
+## Reverse unit propagation
+
+`SatResolutionRup.lean` models RUP with explicit propagation reasons,
+deletions, and tautological additions. The hypotheses of a RUP check are the
+negated literals of the proposed clause. The budget counts assignments of
+fresh unit literals made during propagation. It excludes the assumptions,
+deletions, tautologies, and checks that detect an already falsified clause.
+
+Backward conflict analysis compiles a RUP refutation to a pure-resolution DAG
+with at most one inference per propagated unit. A RUP addition that detects a
+conflict immediately can reuse an available subclause at zero cost. Conversely,
+each pure-resolution inference is a RUP addition using at most one propagated
+unit. Thus the two proof systems admit refutations under exactly the same
+budgets with this accounting.
+
+For unary PHP with `n` holes and any positive `m` satisfying `144*m ≤ n`,
+the total propagated-unit count is at least `2^m`. The Lean development also
+checks the superpolynomial corollary. This result is about the RUP
+unit-propagation budget.
+
+For the RUP definition, see Baek, Carneiro and Heule,
+[FRAT](https://www.cs.cmu.edu/~mheule/publications/FRAT-TACAS.pdf), §2.
+
+## RUP clause additions with fresh variables
+
+`SatResolutionRupAdditions.lean` leaves learned clauses free to use any
+natural-number variable index. It fixes all variables outside the input
+vocabulary to false, drops satisfied clauses, and removes fixed false literals.
+The restricted RUP check either preserves the remaining propagations or finds
+an earlier conflict. Deletions and tautological additions are preserved by
+this projection.
+
+Each projected addition propagates at most one unit for each input variable,
+regardless of the variable indices or number of fresh variables in the source
+proof. On unary PHP with `n` holes and `a` clause additions, Lean verifies
+`2^m ≤ a*(n+1)*n` for positive `m` with `144*m ≤ n`. Consequently
+`a ≥ 2^(n/288)` for `n ≥ 9216`, with integer division in the exponent.
+The original addition count charges learned and tautological clauses, and
+deletions are free.
+
+## RAT/DRAT and the fresh-pivot obstruction
+
+`SatResolutionDrat.lean` uses the asymmetric-resolvent RAT test specified in
+[Cruz-Filipe et al., §2](https://www.cs.cmu.edu/~mheule/publications/lrat.pdf).
+Lean verifies that RAT preserves satisfiability by repairing a model at its
+pivot. It also verifies closure under the earlier variable restriction when
+the pivot is retained.
+
+If the restriction fixes the pivot, a legal addition can become illegal.
+For example, `(z ∨ x)` is RAT on fresh `z` over the single clause `(¬x)`.
+Fixing `z=false` leaves the input unchanged and turns the addition into
+`(x)`, which fails both RUP and RAT. The formal example retains a nonempty
+projected clause.
+
+The module verifies the three RAT additions for a conjunction definition,
+the four RAT additions for Cook's gate `y ↔ a ∨ (b ∧ c)`, and a
+clause-count-preserving embedding of extended resolution into DRAT.
+Grosof, Zhang and Heule give
+polynomial DRAT clause-addition counts for the same pairwise unary encoding
+in [Towards the Shortest DRAT Proof of the Pigeonhole Principle](https://www.cs.cmu.edu/~mheule/publications/PoS22-PHP.pdf).
+Buss and Thapen's [DRAT and Propagation Redundancy Proofs Without New Variables](https://arxiv.org/abs/1909.00520)
+also gives the ingredients for polynomial DRAT refutations of unary PHP
+without fresh variables, using deletion. The earlier exponential
+clause-addition theorem applies to RUP.
+
+
+## Cook's full DRAT refutation and addition count
+
+`SatResolutionCook.lean` verifies the entire recursive Cook construction
+on the standard unary input, with no external premise. The new variable
+for each retained cell is the disjunction of the old cell and the conjunction
+that reroutes a pigeon from the deleted hole. Each round checks fresh variable
+allocation, adds four RAT clauses per new cell, adds two RUP clauses per
+collision, and adds one RUP clause per retained pigeon. The old grid and the
+helper clauses are deleted for free, and the last round derives the empty clause.
+
+The resulting cost is the sum of `k^3 + 5*k^2 + 5*k + 1` over
+`0 ≤ k < n`. Lean checks the exact closed form as the integer identity
+`12 * additionCount n + 8*n = 3*n^4 + 14*n^3 + 3*n^2`, as well as a
+quartic upper bound. This is the count for the Cook-style construction
+described in §5.2 of the Grosof–Zhang–Heule paper linked above.
+
+## Neural splitting and exact cache work
+
+`SatNeuralCache.lean` gives an unsatisfiable width-three CNF family with
+two clauses per selector and a four-clause conflict. Before the selectors
+are finished, unit propagation has no effect and the labelled residual
+recovers every selector value already chosen. A completed adaptive
+selector-first exploration must therefore reach at least `2^n` distinct
+residuals. Lean checks that this exceeds every polynomial in the input size,
+and that the search performs at least as many cache probes in the stated
+cache model.
+
+A separate bound applies if a split schedule has `d` stages and each
+stage's residual key is determined by a `w`-bit code. With
+`K = d * 2^w`, the model uses at most `2K+1` probes and
+`(2K+1)(L+KC)` work. Here `L` bounds local non-lookup work per probe,
+including splitting, scoring, propagation, and key construction, and `C`
+bounds an exact key comparison. This gives a polynomial bound when the
+stage count and local costs are polynomial and the code width is logarithmic.
+
+Run `python3 neural_exact_cache.py` for the independent CPU experiment.
+It uses a six-unit neural scorer with structural occurrence features and
+identical exact-cache DPLL search for both policies. One policy learns
+low-probe first splits from measured runs on small labelled examples.
+The selector-first control learns deliberately different priorities. On
+held-out sizes with shuffled variable IDs the measured probe counts are:
+
+| Selectors | Selector-first control | Cost-trained policy |
+| ---: | ---: | ---: |
+| 4 | 63 | 3 |
+| 8 | 1,023 | 3 |
+| 12 | 16,383 | 3 |
+
+The family contains an independent easy conflict, which the cost-trained
+policy finds immediately. The Lean lower bound applies to selector-first
+policies using exact labelled residuals and the stated branching rules.
+The experiment measures one distribution and does not establish a uniform
+bound for arbitrary 3-SAT.
+
+## Component decomposition and renaming-invariant keys
+
+`SatRenamingCache.lean` verifies the satisfiability rules behind both
+optimizations. Disjoint components can be solved independently, and a
+sign-preserving variable renaming preserves satisfiability. The new
+counterexample family uses a hub to keep every selector-phase residual
+connected. Each selector's anchor has a different band of negative-literal
+occurrence counts. The positive and negative counts together recover the
+selector's three states, even under a variable renaming that also reorders
+clauses and literals. Unit propagation has no unit clauses to process
+during that phase.
+
+Consequently, any completed selector-first exploration on this family
+still uses at least `2^n` distinct keys when cache equality requires
+sign-preserving renaming. The input uses at most `n*(2*n+7)+5` clauses
+of width at most three. The bound concerns the modeled selector-first
+policies and canonical keys that preserve variable renaming.
+
+Run `python3 component_renaming_cache.py` for the controlled experiment.
+It holds selector priority fixed, compares independent component solving
+and exact renaming, and verifies sample keys after variable relabeling.
+The experimental canonicalizer refines signed occurrence signatures and
+enumerates remaining labelings; its runtime may grow on symmetric inputs.
+At eight selectors the counts were:
+
+| Family | Exact labels | Components only | Renaming only | Both |
+| --- | ---: | ---: | ---: | ---: |
+| Disconnected | 1,023 | 4 | 19 | 4 |
+| Connected with anchors | 1,023 | 1,023 | 1,023 | 1,023 |
+
+The values are cache probes, including hits. The controlled splitter is
+held fixed across the four columns.
+
+## Adaptive splitting without selector priority
+
+`SatAdaptiveCache.conflictFirstUnits` verifies that branching on the
+conflict variable of the connected anchor family produces complementary
+units in both children. Unit propagation closes both immediately.
+The selector-first assumption is therefore essential to the lower bound
+for that family.
+
+Functional pigeonhole grids illustrate a second obstacle.
+`restrictAnyHole` checks the Boolean row and column constraints after
+choosing any hole for the first pigeon. Row and column exclusions force
+all other cells in the chosen row and column to false. Swapping the
+chosen column with column zero identifies the surviving grid with the
+same smaller grid for every hole choice. `zeroHoleConflict` verifies
+the terminal conflict. In the row-splitting model with one cached grid
+per size, `mergedRowBranches_exact` gives exactly `n*(n+1)/2` outgoing
+hole choices across the expanded grids. This counts choices in a
+symmetry-aware strategy. The Lean model uses Boolean grid constraints
+and does not implement a general CNF canonicalizer or bound arbitrary
+adaptive search.
+
+`SatCacheFrontier.frontierCacheLowerBound` counts at least `2^d` distinct
+keys for any full binary prefix of depth `d` whose frontier positions
+have pairwise non-isomorphic residuals. The states and branching choices
+are unrestricted. The hypotheses must hold for the residuals actually
+submitted to the cache after propagation and component decomposition.
+The theorem does not give a family that satisfies them for every splitter.
+
+## Asymmetric Tseitin formulas
+
+`SatTseitinCache.restrictParity` verifies the residual charge update.
+For a fixed set of `k` edges with a leaf-removal order,
+`labelledCharges_count` verifies exactly `2^k` different labelled
+charge vectors across all assignments. This counts assignments on a
+prescribed edge set before quotienting by residual graph isomorphisms.
+It does not assert that a particular splitter will visit those vectors.
+
+Root rigidity does not guarantee injectivity of the cache key.
+`fruchtRigid` checks the explicit cubic Frucht graph by a triangle
+invariant and six color refinements. In its odd-charge parity CNF,
+`fruchtCNFCollision` checks the branches assigning the three edges of
+triangle 0–1–7 all false or all true. In both histories, the three
+unit propagations assign the same spokes false. The remaining CNF is
+identical even with fixed variable names and clause order.
+`fruchtRemainingConnected` checks that the remaining edge support is
+connected, and the residual has no empty clause or unit clause.
+This rules out counting all branch histories as distinct keys from
+root asymmetry alone. An all-policy exponential lower bound remains
+open for this analysis.
+
+### Supplied logarithmic-width decomposition
+
+**Result.** [SatLogWidth.lean](SatLogWidth.lean) implements bottom-up Boolean
+tables for a supplied rooted binary primal tree decomposition. The input
+stores every clause at a bag containing its variables. The tree satisfies
+the local running-intersection conditions in `valid`. A row is keyed by its
+node and the Boolean assignment on that node's bag. `key_sound` proves that
+equal keys have the same subtree extension decision. `table_spec` proves the
+computed table is exact, and `decideSAT_spec` proves that a nonempty root
+table is equivalent to satisfiability. In the soundness direction, child
+witnesses glue because every variable they share occurs in the parent bag.
+Two checked examples exercise a consistent and an inconsistent sibling join.
+
+For maximum bag size `w`, each node generates at most `2^w` rows. Each
+candidate checks its local clauses and scans each already computed child
+table at most once. `slots_le` bounds the total reserved work slots by
+`4 * nodes * 2^(2*w)`. For combined input size `n` and fixed `k`, if
+`nodes <= n+1` and `w <= k * floor(log2(n+1))`, `log_width_work` bounds
+the charged work by `4*c*(n+1)^(2*k+4)`. The model charges each slot at most
+`c*(n+1)^3` bit operations. A linear scan of up to `n` child bag entries,
+each against a linear parent membership scan and log-depth assignment
+lookup, fits this charge even if an identifier comparison costs `O(n)`.
+Local clause scans and row creation fit the same charge. Row closures share
+their tails, and each nonempty enumeration prefix has at most as many
+entries as the final enumeration. The formula uses bag cardinality, which
+is conventional treewidth plus one for a nonempty decomposition.
+
+**Boundary.** Lean proves the solver and the charged list-scan bound for
+inputs already in the valid binary representation. The bit-operation
+charge is an explicit cost model, not a verified Lean compiler or hardware
+runtime theorem. The module does not formalize DIMACS parsing, certificate
+validation, or construction of a decomposition from arbitrary CNF. An
+unrestricted CNF need not have logarithmic primal treewidth.
+
+**Plan.** Implement and verify a checker for supplied bags and clause
+placement. Then compare the list-scan joins with direct indexing by the
+intersection assignment, and compare the resulting exact solver with the
+neural branching baseline on instances with certified narrow
+decompositions.
+
+This is a Lean formalization of the restricted decomposition approach.
+For prior algorithms based on primal, dual, and incidence decompositions,
+see [Samer and Szeider, Algorithms for Propositional Model Counting](https://www.ac.tuwien.ac.at/files/pub/SamerSzeider10.pdf).
+
+`SatTseitinGirth.lean` proves that two assignments to the same fixed
+edges give identical labelled residual charges exactly when their
+disagreement has even degree at each vertex. It checks that a fixed
+k-edge set below the minimum nonempty even-support size has exactly
+2^k labelled charge vectors, and that closed walks have zero boundary.
+In the fixed 32-vertex cubic fixture, the two constant histories on a
+six-cycle produce identical CNFs after unit propagation. The independent
+script `girth_fixture.py` (NetworkX 3.2+ and NumPy) checks girth six,
+root asymmetry and connectedness of the surviving residual.
+These results leave the adaptive renaming-cache lower bound open.
+
+## Expansion and the surviving odd component
+
+`SatTseitinExpansion.giantExists` checks the expansion argument using
+component sizes and original boundary counts. After at most k edge
+deletions with 2k < h n, at least one component has more than half
+the vertices. The complement has size at most k/h when h > 0.
+`keepOddAcrossBridge` checks that a bridge choice can keep the chosen
+side odd and the other side even. A nonbridge preserves the total odd
+charge for both values.
+
+For a connected 3-edge-connected input, record all components of the
+edge-deletion graph, leaving detached even components untouched.
+A bridge removal increases the component count by one. Once there is
+more than one component, each original component cut has at least
+three edges and the total cut size is at most 2k. With b bridge cuts
+and f nonbridge decisions, these counts imply k = b + f <= 3f,
+including the case b = 0. Degree-one propagations are bridge cuts.
+
+`exponentialHistoriesFromPartitions` verifies at least
+2^floor(k/3) surviving histories in the resulting odd-component prefix,
+given the graph accounting for every retained history. This counts
+histories before memoization. With one bucket per canonical key, if
+each bucket contains at most 2^s histories, `exponentAfterMerging`
+gives at least 2^(floor(k/3)-s) keys for s <= floor(k/3).
+No sufficiently small uniform multiplicity bound is established for
+adaptive decomposition and sign-preserving renaming.
+
+## Cycle-space bounds on histories sharing a key
+
+`SatTseitinFibers.alignedFiberBound` counts distinct assignment words
+on a common deleted edge set with fixed retained vertex labels and
+fixed target charges there. If r of the k edge columns are independent
+on the retained vertices, then fixing the other k-r bits determines the
+selected bits. Hence there are at most 2^(k-r) words per aligned class.
+`retainedPivots_independent` verifies a leaf-removal certificate for
+that independence when every pivot vertex remains visible.
+
+`collapsedCharge` verifies that vertex charge totals commute with
+contracting buckets of vertices, including detached even components.
+One can keep the vertices of the odd component as singleton buckets
+and use one total-charge coordinate per even component. The latter
+coordinates are known to be zero in the preserved histories. Deleted
+edges internal to one bucket cancel, while edges across two buckets
+toggle both totals.
+
+`keyCountFromAlignedCovers` combines alignment and cycle-space loss
+with the previous history count. With at most 2^a aligned classes
+per canonical key and at most 2^q histories per class, the bound is
+2^(floor(k/3)-a-q) keys when a+q <= floor(k/3). The model needs the
+class cover and distinct assignment-word accounting. It does not
+bound how many deleted edge sets and embedded residual alignments
+a canonical key can represent for arbitrary adaptive splitting.
+
+## Deleted edge sets and residual alignments
+
+`SatTseitinAlignment.hiddenEncodingSound` shows that a labelled
+surviving component determines all deletion bits on edges touching it:
+internal edges are read from the residual and crossing edges must have
+been deleted. With u exterior vertices in a maximum-degree-d graph,
+at most m = floor(d*u/2) bits are left. Expansion bounds u by k/h
+after k deletions while a majority component survives.
+
+Fix a reference labelled residual. When a residual graph alignment
+extends to a vertex permutation, every surviving edge in that
+reference component maps to an original edge. The one-sided defect
+(the number of original edges mapped to nonedges) is at most k+m.
+If A_D bounds the number of permutations of defect at most D,
+one chosen alignment and its exterior deletion bits give at most
+A_(k+m) * 2^m structural classes. The Lean product bound assumes
+an enumeration of allowed alignments and an injective encoding.
+A useful uniform bound on A_(k+m), or on the actual residual
+alignments represented by that enumeration, is still needed.
+
+The Frucht graph has trivial automorphism group, but the two
+histories in `fruchtSameCanonicalResidual` start with opposite bits
+on edge (0,1) and delete different three-edge sets. There are no
+intermediate units or empty clauses. Each residual has a spanning
+path through all 12 vertices. A sign-preserving variable renaming
+and ordinary permutations of clauses and literals identify the
+two residuals. The vertex permutation moves all 12 vertices
+and its one-sided root-edge defect is just two.
+
+## Robust asymmetry and actual residual embeddings
+
+`SatTseitinRobustAlignment.supportFromResidual` combines the one-sided
+defect bound with a robust asymmetry constant gamma: every permutation
+loses at least gamma original edges per moved vertex. After k deletions
+and with at most m exterior edges, an extending permutation moves at
+most s = floor((k+m)/gamma) vertices. Its restriction to a visible
+residual on u vertices moves at most s vertices as well.
+
+If s < u and the residual is connected, a fixed moved support of size
+j has an anchored order. Each step takes an edge from a vertex with
+known image to an as-yet unmapped vertex. In a host of maximum degree
+d, there are at most d choices at each step, regardless of how the
+alignment might extend outside the residual. Lean checks the order
+under the connected cut condition, the enumeration of embeddings, and
+the resulting bound W = sum_{j<=s} binomial(u,j)*d^j (implemented by its
+weighted Pascal recurrence). The overcount includes noninjective maps
+and maps that fail additional residual adjacency or charge checks.
+
+The aligned deletion bound becomes W * 2^m. If W <= 2^a and the
+cycle-space allowance is 2^q, the previous history argument certifies
+at least 2^(floor(k/3)-a-m-q) canonical keys when the combined loss fits
+the budget. We do not establish a graph family or parameter regime that
+forces a linear positive exponent uniformly for all splitters.
+
+Robustly self-ordered expander constructions are known. For the
+undirected one-sided convention here, the usual symmetric-difference
+defect is twice the one-sided defect. See
+https://doi.org/10.4230/LIPIcs.CCC.2021.12.
+
+For degree three and gamma at most three, Lean also verifies a limit
+of this particular estimate. In the proper-support regime W is at
+least 2^floor(k/3), even before adding the exterior-mask and cycle-space
+allowances. The estimate alone therefore gives no positive exponent
+in this regime. This is a statement about the upper estimate, not a
+lower bound on the number of actual alignments.
+
+## Boundary constraints on the moved support
+
+`SatTseitinBoundarySupports` checks two necessary tests for a proposed
+moved support. In a host with no quadrilateral, two fixed neighbors
+force the common neighbor's image. At a fixed anchor, injectivity
+forbids moving a neighbor if all its other host neighbors retain
+their labels. Both tests can reject supports without enumerating
+the embeddings inside them.
+
+The anchored order also improves the per-support count. At the first
+edge from a fixed anchor, a moved child cannot use its original image.
+At a later edge, the parent's already assigned predecessor occupies
+one of its neighbor images. The checked enumeration and trace
+construction therefore give at most (d-1)^j embeddings for a fixed
+j-vertex support, and a sum of these weights over supports that pass
+the boundary tests.
+
+On the 32-vertex cubic fixture after deleting (3,4), (5,6), and
+(15,31), Lean checks that the empty set is the only support of size
+at most three to pass. Consequently the identity is the only
+edge-preserving injective map in that support range. This gives
+zero alignment loss for this fixture and range, below the k/3
+history allowance at k=3. It does not certify that all relevant
+alignments on the fixture move at most three vertices, or that
+every adaptive run on a cubic expander has a small feasible-support
+sum. Exterior deletion and cycle-space losses also remain separate.

@@ -1,0 +1,68 @@
+--- a/Comp.lean
++++ b/Comp.lean
+@@ -1,12 +1,12 @@
+-import Problems.PVersusNP.Millennium
++import Mathlib.Computability.TuringMachine.Computable
++import Mathlib.Tactic.Ring
+ 
+ /-!
+ # Composition of polynomial-time two-stack Turing machines
+ 
+ Mathlib leaves `TM2ComputableInPolyTime.comp` as a `proof_wanted`
+ (`Mathlib/Computability/TuringMachine/Computable.lean`). We prove it here under a fresh name,
+-`PvsNP.tm2ComputableInPolyTime_comp`, and derive the repository's hypothesis
+-`Millennium.ClayPVersusNP.Support.PolynomialTimeComputableComposition` as `PvsNP.comp`.
++`PvsNP.tm2ComputableInPolyTime_comp`.
+ 
+ The composite machine has stacks `K₁ ⊕ K₂ ⊕ Unit`. It runs `M₁`, moves `M₁`'s output onto a
+ scratch stack and back onto `M₂`'s input stack (two reversals preserve the order), then runs `M₂`.
+@@ -462,7 +462,7 @@
+   funext k
+   rcases k with k | k | u
+   · by_cases h : k = M₁.k₀
+-    · subst h; simp [mkStk, compTM]
++    · subst h; simp [mkStk, compTM]; rfl
+     · simp [mkStk, compTM, h]
+   · simp [mkStk, compTM]
+   · simp [mkStk, compTM]
+@@ -475,7 +475,7 @@
+   rcases k with k | k | u
+   · simp [mkStk, compTM]
+   · by_cases h : k = M₂.k₁
+-    · subst h; simp [mkStk, compTM]
++    · subst h; simp [mkStk, compTM]; rfl
+     · simp [mkStk, compTM, h]
+   · simp [mkStk, compTM]
+ 
+@@ -551,12 +551,15 @@
+     s₁, ?_⟩, ?_⟩
+   · show (flip bind (compTM h₁.tm h₂.tm φ).step)^[_]
+         (some (initList (compTM h₁.tm h₂.tm φ) inp)) =
+-      Option.map (haltList (compTM h₁.tm h₂.tm φ)) (some out)
+-    rw [initList_compTM, Option.map_some, haltList_compTM]
++      some (haltList (compTM h₁.tm h₂.tm φ) out)
++    rw [initList_compTM, haltList_compTM]
+     change (flip bind (TM2.step (prog h₁.tm h₂.tm φ)))^[_] _ = _
+-    rw [iterate_add_apply, iterate_add_apply, iterate_add_apply]
+-    erw [P₁, P₂, P₃, P₄]
+-    rfl
++    have chain {C : Type} (next : C → C) {a b c d e : C} {i j k l : ℕ}
++        (first : next^[i] a = b) (second : next^[j] b = c)
++        (third : next^[k] c = d) (last : next^[l] d = e) :
++        next^[l + k + j + i] a = e := by
++      rw [iterate_add_apply, first, iterate_add_apply, second, iterate_add_apply, third, last]
++    exact chain _ P₁ P₂ P₃ P₄
+   · -- Time bound.
+     change s₁ ≤ h₁.time.eval (eα a).length at hs₁
+     change s₂ ≤ h₂.time.eval (eβ (f a)).length at hs₂
+@@ -604,8 +607,6 @@
+     Nonempty (TM2ComputableInPolyTime eα eγ (g ∘ f)) :=
+   ⟨Comp.compComputable h1 h2⟩
+ 
+-/-- The repository's composition-closure hypothesis, discharged. -/
+-theorem comp : Millennium.ClayPVersusNP.Support.PolynomialTimeComputableComposition :=
+-  fun h1 h2 => tm2ComputableInPolyTime_comp h1 h2
+-
+ end PvsNP
++
++#print axioms PvsNP.tm2ComputableInPolyTime_comp

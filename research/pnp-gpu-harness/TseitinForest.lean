@@ -81,7 +81,7 @@ inductive ConnectedBy {n : Nat} (edges : Edges n) : Fin n → Fin n → Prop whe
   | symm {v w} : ConnectedBy edges v w → ConnectedBy edges w v
   | trans {u v w} : ConnectedBy edges u v → ConnectedBy edges v w → ConnectedBy edges u w
 
-private theorem ConnectedBy.lift {n : Nat} {a b : Edges n} (subset : a ⊆ b)
+theorem ConnectedBy.lift {n : Nat} {a b : Edges n} (subset : a ⊆ b)
     {v w : Fin n} (path : ConnectedBy a v w) : ConnectedBy b v w := by
   induction path with
   | refl => exact .refl _

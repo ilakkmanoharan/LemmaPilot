@@ -1,0 +1,5 @@
+deletions,patterns,structural_keys,max_patterns_per_key,max_residual_automorphisms,max_alignments_per_key,max_detached_vertices,max_deleted_nullity,max_contracted_nullity
+0,1,1,1,1,1,0,0,0
+1,48,48,1,1,1,0,0,0
+2,1128,1128,1,1,1,0,0,0
+3,17296,17296,1,1,1,1,0,0

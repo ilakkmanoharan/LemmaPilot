@@ -59,3 +59,5 @@ See [Replacing the contradictory core](CORE-REPLACEMENT.md) for the core-first b
 See [Odd Tseitin cores and detached-component parity](ODD-TSEITIN-CORE.md) for the core without selector padding.
 
 See [Spanning forests and renamed Tseitin keys](TSEITIN-FOREST.md) for the forest rank and residual alignment bounds.
+
+See [Contraction loss and residual alignments](TSEITIN-LOSS.md) for the exact nullity identity and the finite alignment census.

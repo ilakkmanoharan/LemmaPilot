@@ -14,5 +14,6 @@ done
 "$lean_bin" --trust=0 --root="$here" -o "$scratch/ScanRename.olean" -DautoImplicit=false "$here/ScanRename.lean" >> "$scratch/audit" || { tail -45 "$scratch/audit"; exit 1; }
 "$lean_bin" --trust=0 --root="$here" -o "$scratch/AsymmetricScan.olean" -DautoImplicit=false "$here/AsymmetricScan.lean" >> "$scratch/audit" || { tail -45 "$scratch/audit"; exit 1; }
 "$lean_bin" --trust=0 --root="$here" -DautoImplicit=false "$here/RenamedCache.lean" >> "$scratch/audit" || { tail -180 "$scratch/audit"; exit 1; }
-tail -17 "$scratch/audit"
+"$lean_bin" --trust=0 --root="$here" -DautoImplicit=false "$here/CoreReplacement.lean" >> "$scratch/audit" || { tail -100 "$scratch/audit"; exit 1; }
+tail -22 "$scratch/audit"
 ! grep -Eq 'sorryAx|declaration uses .sorry.' "$scratch/audit"

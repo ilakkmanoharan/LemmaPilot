@@ -53,3 +53,5 @@ See [Scheduling and residual-cache work](CACHE-WORK.md) for the harder 3-SAT fix
 See [the connected scan-order counterexample](SCAN-CACHE.md) for the fixed-policy lower bound that survives component decomposition.
 
 See [Renaming and asymmetric tags](SCAN-RENAMING.md) for the verified collapse and the tagged construction.
+
+See [Replacing the contradictory core](CORE-REPLACEMENT.md) for the core-first bypass and the pigeonhole experiment.
